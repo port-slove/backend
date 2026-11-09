@@ -1,0 +1,4 @@
+/docs/source/
+.venv/
+__pycache__/
+*.pyc

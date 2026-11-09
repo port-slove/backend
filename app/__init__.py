@@ -1,0 +1,1 @@
+"""POPO application domain."""

@@ -1,0 +1,7531 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "POPO API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/ais/positions": {
+      "get": {
+        "summary": "Live Ais Positions",
+        "operationId": "live_ais_positions_v1_ais_positions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveAisResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/recommendation-record": {
+      "post": {
+        "summary": "Simulate Recommendation Record",
+        "operationId": "simulate_recommendation_record_v1_simulation_recommendation_record_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/incident-record": {
+      "post": {
+        "summary": "Simulate Incident Record",
+        "operationId": "simulate_incident_record_v1_simulation_incident_record_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/ais-position": {
+      "post": {
+        "summary": "Simulate Ais Position",
+        "operationId": "simulate_ais_position_v1_simulation_ais_position_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AisStreamPosition"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AisSimulationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/ais-track-validation": {
+      "post": {
+        "summary": "Simulate Ais Track Validation",
+        "operationId": "simulate_ais_track_validation_v1_simulation_ais_track_validation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AisTrackInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AisTrackResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/ais-analysis": {
+      "post": {
+        "summary": "Simulate Ais Analysis",
+        "operationId": "simulate_ais_analysis_v1_simulation_ais_analysis_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AisAnalysisInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AisAnalysisResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/alerts": {
+      "post": {
+        "summary": "Simulate Alerts",
+        "operationId": "simulate_alerts_v1_simulation_alerts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/jit": {
+      "post": {
+        "summary": "Simulate Jit",
+        "operationId": "simulate_jit_v1_simulation_jit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JitInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JitResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/eta": {
+      "post": {
+        "summary": "Simulate Eta",
+        "operationId": "simulate_eta_v1_simulation_eta_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EtaInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtaResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/reliability": {
+      "post": {
+        "summary": "Simulate Reliability",
+        "operationId": "simulate_reliability_v1_simulation_reliability_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReliabilityInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReliabilityResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/berth-recommendation": {
+      "post": {
+        "summary": "Simulate Berth Recommendation",
+        "operationId": "simulate_berth_recommendation_v1_simulation_berth_recommendation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BerthInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BerthResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/vsr-check": {
+      "post": {
+        "summary": "Simulate Vsr Check",
+        "operationId": "simulate_vsr_check_v1_simulation_vsr_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VsrInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VsrResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/kpis": {
+      "post": {
+        "summary": "Simulate Kpis",
+        "operationId": "simulate_kpis_v1_simulation_kpis_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KpiInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/berth-timeline": {
+      "post": {
+        "summary": "Simulate Berth Timeline",
+        "operationId": "simulate_berth_timeline_v1_simulation_berth_timeline_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimelineInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/arrival-order": {
+      "post": {
+        "summary": "Simulate Arrival Order",
+        "operationId": "simulate_arrival_order_v1_simulation_arrival_order_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArrivalOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArrivalOrderResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/reoptimization": {
+      "post": {
+        "summary": "Simulate Reoptimization",
+        "operationId": "simulate_reoptimization_v1_simulation_reoptimization_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReoptimizationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReoptimizationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/vessel-track": {
+      "post": {
+        "summary": "Simulate Vessel Track",
+        "operationId": "simulate_vessel_track_v1_simulation_vessel_track_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/fleet": {
+      "post": {
+        "summary": "Simulate Fleet",
+        "operationId": "simulate_fleet_v1_simulation_fleet_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/vessel-map": {
+      "post": {
+        "summary": "Simulate Vessel Map",
+        "operationId": "simulate_vessel_map_v1_simulation_vessel_map_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VesselMapInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselMapResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/vessel-details": {
+      "post": {
+        "summary": "Simulate Vessel Details",
+        "operationId": "simulate_vessel_details_v1_simulation_vessel_details_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VesselDetailsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselDetailsResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/vessel-history": {
+      "post": {
+        "summary": "Simulate Vessel History",
+        "operationId": "simulate_vessel_history_v1_simulation_vessel_history_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VesselHistoryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselHistoryResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/vessel-decision": {
+      "post": {
+        "summary": "Simulate Vessel Decision",
+        "operationId": "simulate_vessel_decision_v1_simulation_vessel_decision_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VesselDecisionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselDecisionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/current-vessel-decision": {
+      "post": {
+        "summary": "Simulate Current Vessel Decision",
+        "operationId": "simulate_current_vessel_decision_v1_simulation_current_vessel_decision_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CurrentDecisionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentDecisionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/cargo-prediction": {
+      "post": {
+        "summary": "Simulate Cargo Prediction",
+        "operationId": "simulate_cargo_prediction_v1_simulation_cargo_prediction_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CargoPredictionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CargoPredictionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/cargo-impact": {
+      "post": {
+        "summary": "Simulate Cargo Impact",
+        "operationId": "simulate_cargo_impact_v1_simulation_cargo_impact_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CargoImpactInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CargoImpactResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/radar-crosscheck": {
+      "post": {
+        "summary": "Simulate Radar Crosscheck",
+        "operationId": "simulate_radar_crosscheck_v1_simulation_radar_crosscheck_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrosscheckInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrosscheckResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/radar-objects": {
+      "post": {
+        "summary": "Simulate Radar Objects",
+        "operationId": "simulate_radar_objects_v1_simulation_radar_objects_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarBatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarBatchResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/sea-observation": {
+      "post": {
+        "summary": "Simulate Sea Observation",
+        "operationId": "simulate_sea_observation_v1_simulation_sea_observation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeaObservation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/marine-series": {
+      "post": {
+        "summary": "Simulate Marine Series",
+        "operationId": "simulate_marine_series_v1_simulation_marine_series_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarineSeriesInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarineSeriesResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/ocean-current": {
+      "post": {
+        "summary": "Simulate Ocean Current",
+        "operationId": "simulate_ocean_current_v1_simulation_ocean_current_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CurrentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/buoy-observation": {
+      "post": {
+        "summary": "Simulate Buoy Observation",
+        "operationId": "simulate_buoy_observation_v1_simulation_buoy_observation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuoyObservation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/sea-forecast": {
+      "post": {
+        "summary": "Simulate Sea Forecast",
+        "operationId": "simulate_sea_forecast_v1_simulation_sea_forecast_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeaForecast"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/sea-forecast-page": {
+      "post": {
+        "summary": "Simulate Sea Forecast Page",
+        "operationId": "simulate_sea_forecast_page_v1_simulation_sea_forecast_page_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeaForecastPage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulation/small-zone-forecast": {
+      "post": {
+        "summary": "Simulate Small Zone Forecast",
+        "operationId": "simulate_small_zone_forecast_v1_simulation_small_zone_forecast_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmallZoneForecast"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/marine-observation": {
+      "get": {
+        "summary": "Get Marine Observation",
+        "operationId": "get_marine_observation_v1_marine_observation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarineResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AisAnalysisInput": {
+        "properties": {
+          "track": {
+            "$ref": "#/components/schemas/AisTrackInput"
+          },
+          "radar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrosscheckInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "track"
+        ],
+        "title": "AisAnalysisInput"
+      },
+      "AisAnalysisResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/AisAnalysisInput"
+          },
+          "track": {
+            "$ref": "#/components/schemas/AisTrackResult"
+          },
+          "radar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrosscheckResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reliability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReliabilityResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alert": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert"
+          },
+          "position_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Position Status",
+            "default": "unverified"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          },
+          "berth_assignment_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Berth Assignment Status",
+            "default": "held"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs",
+          "track"
+        ],
+        "title": "AisAnalysisResult"
+      },
+      "AisSample": {
+        "properties": {
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "latitude_deg": {
+            "type": "number",
+            "title": "Latitude Deg"
+          },
+          "longitude_deg": {
+            "type": "number",
+            "title": "Longitude Deg"
+          },
+          "provider_valid": {
+            "type": "boolean",
+            "title": "Provider Valid"
+          },
+          "sog_kn": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 102.3,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sog Kn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observed_at",
+          "received_at",
+          "latitude_deg",
+          "longitude_deg",
+          "provider_valid"
+        ],
+        "title": "AisSample"
+      },
+      "AisSimulationResult": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "aisstream_position_report",
+            "title": "Source",
+            "default": "aisstream_position_report"
+          },
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "observed_at": {
+            "type": "null",
+            "title": "Observed At"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "invalid",
+              "unverified"
+            ],
+            "title": "Position Status"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Codes"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          },
+          "berth_assignment_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Berth Assignment Status",
+            "default": "held"
+          },
+          "raw": {
+            "$ref": "#/components/schemas/AisStreamPosition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "received_at",
+          "position_status",
+          "reason_codes",
+          "raw"
+        ],
+        "title": "AisSimulationResult"
+      },
+      "AisStreamPosition": {
+        "properties": {
+          "MessageType": {
+            "type": "string",
+            "const": "PositionReport",
+            "title": "Messagetype"
+          },
+          "MetaData": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          },
+          "Message": {
+            "$ref": "#/components/schemas/Message"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "MessageType",
+          "MetaData",
+          "Message"
+        ],
+        "title": "AisStreamPosition"
+      },
+      "AisTrackInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "max_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Speed Kn"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/AisSample"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "minItems": 1,
+            "title": "Samples"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "max_speed_kn",
+          "samples"
+        ],
+        "title": "AisTrackInput"
+      },
+      "AisTrackResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-ais-track-v1",
+            "title": "Model Version",
+            "default": "example-ais-track-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/AisTrackInput"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/SampleCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "has_anomaly": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Anomaly"
+          },
+          "position_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Position Status",
+            "default": "unverified"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          },
+          "berth_assignment_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Berth Assignment Status",
+            "default": "held"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "AisTrackResult"
+      },
+      "AlertCandidate": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Event Id"
+          },
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "track_anomaly": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Anomaly"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Severity"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Reason Codes"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "ship_id",
+          "score",
+          "track_anomaly",
+          "severity",
+          "reason_codes",
+          "occurred_at",
+          "observed_at",
+          "received_at"
+        ],
+        "title": "AlertCandidate"
+      },
+      "AlertItem": {
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/AlertCandidate"
+          },
+          "marker_shape": {
+            "type": "string",
+            "const": "red_diamond",
+            "title": "Marker Shape",
+            "default": "red_diamond"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate"
+        ],
+        "title": "AlertItem"
+      },
+      "AlertsInput": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/AlertCandidate"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Candidates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "candidates"
+        ],
+        "title": "AlertsInput"
+      },
+      "AlertsResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/AlertsInput"
+          },
+          "attention": {
+            "items": {
+              "$ref": "#/components/schemas/AlertItem"
+            },
+            "type": "array",
+            "title": "Attention"
+          },
+          "unresolved": {
+            "items": {
+              "$ref": "#/components/schemas/AlertCandidate"
+            },
+            "type": "array",
+            "title": "Unresolved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "AlertsResult"
+      },
+      "ArrivalOrderInput": {
+        "properties": {
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "vessels": {
+            "items": {
+              "$ref": "#/components/schemas/ArrivalVessel"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Vessels"
+          },
+          "berths": {
+            "items": {
+              "$ref": "#/components/schemas/BerthCandidate"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Berths"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observed_at",
+          "received_at",
+          "vessels",
+          "berths"
+        ],
+        "title": "ArrivalOrderInput"
+      },
+      "ArrivalOrderResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_plan",
+            "title": "Kind",
+            "default": "example_plan"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-arrival-order-v1",
+            "title": "Model Version",
+            "default": "example-arrival-order-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "held",
+              "unavailable",
+              "infeasible"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/ArrivalOrderInput"
+          },
+          "held_ship_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Held Ship Ids"
+          },
+          "incompatible_ship_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Incompatible Ship Ids"
+          },
+          "total_wait_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Wait Hours"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedCall"
+            },
+            "type": "array",
+            "title": "Calls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "ArrivalOrderResult"
+      },
+      "ArrivalVessel": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "ship_type": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Type"
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Length M"
+          },
+          "draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Draft M"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "invalid"
+            ],
+            "title": "Position Status"
+          },
+          "eta": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Eta"
+          },
+          "service_minutes": {
+            "type": "integer",
+            "maximum": 10080.0,
+            "minimum": 1.0,
+            "title": "Service Minutes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "ship_type",
+          "length_m",
+          "draft_m",
+          "position_status",
+          "eta",
+          "service_minutes"
+        ],
+        "title": "ArrivalVessel"
+      },
+      "AssignedVessel": {
+        "properties": {
+          "berth_id": {
+            "type": "string",
+            "title": "Berth Id"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/JitInput"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "berth_id",
+          "previous"
+        ],
+        "title": "AssignedVessel"
+      },
+      "BerthCandidate": {
+        "properties": {
+          "berth_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Berth Id"
+          },
+          "available_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Available At"
+          },
+          "max_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Length M"
+          },
+          "max_draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Draft M"
+          },
+          "allowed_ship_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Allowed Ship Types"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "berth_id",
+          "available_at",
+          "max_length_m",
+          "max_draft_m",
+          "allowed_ship_types"
+        ],
+        "title": "BerthCandidate"
+      },
+      "BerthInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "ship_type": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Type"
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Length M"
+          },
+          "draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Draft M"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "invalid"
+            ],
+            "title": "Position Status"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "eta": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Eta"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/BerthCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "ship_type",
+          "length_m",
+          "draft_m",
+          "position_status",
+          "observed_at",
+          "received_at",
+          "eta",
+          "candidates"
+        ],
+        "title": "BerthInput"
+      },
+      "BerthOption": {
+        "properties": {
+          "berth_id": {
+            "type": "string",
+            "title": "Berth Id"
+          },
+          "compatible": {
+            "type": "boolean",
+            "title": "Compatible"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Codes"
+          },
+          "waiting_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting Hours"
+          },
+          "target_eta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Eta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "berth_id",
+          "compatible",
+          "reason_codes"
+        ],
+        "title": "BerthOption"
+      },
+      "BerthResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-berth-v1",
+            "title": "Model Version",
+            "default": "example-berth-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "unavailable",
+              "available"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/BerthInput"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/BerthOption"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "recommended_berth_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Berth Id"
+          },
+          "target_eta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Eta"
+          },
+          "waiting_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "BerthResult"
+      },
+      "BuoyObservation": {
+        "properties": {
+          "TM": {
+            "type": "string",
+            "title": "Tm"
+          },
+          "STN": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Stn"
+          },
+          "WD1": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wd1"
+          },
+          "WD2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wd2"
+          },
+          "WS1": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws1"
+          },
+          "WS2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws2"
+          },
+          "WS1_GST": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws1 Gst"
+          },
+          "WS2_GST": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws2 Gst"
+          },
+          "PA": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pa"
+          },
+          "HM": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hm"
+          },
+          "TA": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ta"
+          },
+          "TW": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tw"
+          },
+          "WH_MAX": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wh Max"
+          },
+          "WH_SIG": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wh Sig"
+          },
+          "WH_AVE": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wh Ave"
+          },
+          "WP": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wp"
+          },
+          "WO": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "TM",
+          "STN"
+        ],
+        "title": "BuoyObservation"
+      },
+      "CargoHistory": {
+        "properties": {
+          "history_id": {
+            "type": "string",
+            "title": "History Id"
+          },
+          "ship_id": {
+            "type": "string",
+            "title": "Ship Id"
+          },
+          "ship_type": {
+            "type": "string",
+            "title": "Ship Type"
+          },
+          "berth_id": {
+            "type": "string",
+            "title": "Berth Id"
+          },
+          "cargo_type": {
+            "type": "string",
+            "title": "Cargo Type"
+          },
+          "ship_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Ship Length M"
+          },
+          "draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Draft M"
+          },
+          "handled_t": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Handled T"
+          },
+          "handling_hours": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Handling Hours"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Completed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "history_id",
+          "ship_id",
+          "ship_type",
+          "berth_id",
+          "cargo_type",
+          "ship_length_m",
+          "draft_m",
+          "handled_t",
+          "handling_hours",
+          "completed_at"
+        ],
+        "title": "CargoHistory"
+      },
+      "CargoImpactInput": {
+        "properties": {
+          "cargo": {
+            "$ref": "#/components/schemas/CargoPredictionInput"
+          },
+          "affected_vessels": {
+            "items": {
+              "$ref": "#/components/schemas/AssignedVessel"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Affected Vessels"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cargo",
+          "affected_vessels"
+        ],
+        "title": "CargoImpactInput"
+      },
+      "CargoImpactResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "uncalibrated_example_estimate",
+            "title": "Kind",
+            "default": "uncalibrated_example_estimate"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/CargoImpactInput"
+          },
+          "cargo_prediction": {
+            "$ref": "#/components/schemas/CargoPredictionResult"
+          },
+          "impacts": {
+            "items": {
+              "$ref": "#/components/schemas/ReoptimizationResult"
+            },
+            "type": "array",
+            "title": "Impacts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs",
+          "cargo_prediction",
+          "impacts"
+        ],
+        "title": "CargoImpactResult"
+      },
+      "CargoPredictionInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "title": "Ship Id"
+          },
+          "ship_type": {
+            "type": "string",
+            "title": "Ship Type"
+          },
+          "berth_id": {
+            "type": "string",
+            "title": "Berth Id"
+          },
+          "cargo_type": {
+            "type": "string",
+            "title": "Cargo Type"
+          },
+          "ship_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Ship Length M"
+          },
+          "draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Draft M"
+          },
+          "total_cargo_t": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Total Cargo T"
+          },
+          "handled_t": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Handled T"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "scheduled_completion_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Completion At"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/CargoHistory"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "ship_type",
+          "berth_id",
+          "cargo_type",
+          "ship_length_m",
+          "draft_m",
+          "total_cargo_t",
+          "handled_t",
+          "started_at",
+          "observed_at",
+          "received_at",
+          "history"
+        ],
+        "title": "CargoPredictionInput"
+      },
+      "CargoPredictionResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "uncalibrated_example_estimate",
+            "title": "Kind",
+            "default": "uncalibrated_example_estimate"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-cargo-v1",
+            "title": "Model Version",
+            "default": "example-cargo-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "completed",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/CargoPredictionInput"
+          },
+          "compatible_history_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compatible History Count"
+          },
+          "effective_sample_size": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Sample Size"
+          },
+          "historical_weighted_median_t_per_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historical Weighted Median T Per Hour"
+          },
+          "observed_average_t_per_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Average T Per Hour"
+          },
+          "estimated_rate_t_per_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Rate T Per Hour"
+          },
+          "remaining_cargo_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Cargo T"
+          },
+          "estimated_completion_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Completion At"
+          },
+          "delayed_against_schedule": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delayed Against Schedule"
+          },
+          "delay_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "CargoPredictionResult"
+      },
+      "CrosscheckInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "ais": {
+            "$ref": "#/components/schemas/SensorPosition"
+          },
+          "radar": {
+            "$ref": "#/components/schemas/SensorPosition"
+          },
+          "max_distance_nm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Max Distance Nm"
+          },
+          "max_time_difference_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Max Time Difference Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "ais",
+          "radar",
+          "max_distance_nm",
+          "max_time_difference_seconds"
+        ],
+        "title": "CrosscheckInput"
+      },
+      "CrosscheckResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-radar-crosscheck-v1",
+            "title": "Model Version",
+            "default": "example-radar-crosscheck-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "match",
+              "mismatch",
+              "inconclusive",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/CrosscheckInput"
+          },
+          "time_difference_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Difference Seconds"
+          },
+          "distance_nm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Nm"
+          },
+          "position_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Position Status",
+            "default": "unverified"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          },
+          "berth_assignment_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Berth Assignment Status",
+            "default": "held"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "CrosscheckResult"
+      },
+      "CurrentDecisionInput": {
+        "properties": {
+          "ship_type": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Type"
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Length M"
+          },
+          "draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Draft M"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/BerthCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "min_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Min Speed Kn"
+          },
+          "max_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Speed Kn"
+          },
+          "fuel_reference_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fuel Reference Speed Kn"
+          },
+          "fuel_reference_t_per_hour": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fuel Reference T Per Hour"
+          },
+          "anchorage_fuel_t_per_hour": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Anchorage Fuel T Per Hour"
+          },
+          "co2_t_per_fuel_t": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Co2 T Per Fuel T"
+          },
+          "navigation": {
+            "$ref": "#/components/schemas/NavigationInput"
+          },
+          "current": {
+            "$ref": "#/components/schemas/CurrentInput"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_type",
+          "length_m",
+          "draft_m",
+          "candidates",
+          "min_speed_kn",
+          "max_speed_kn",
+          "fuel_reference_speed_kn",
+          "fuel_reference_t_per_hour",
+          "anchorage_fuel_t_per_hour",
+          "co2_t_per_fuel_t",
+          "navigation",
+          "current"
+        ],
+        "title": "CurrentDecisionInput"
+      },
+      "CurrentDecisionResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "unavailable",
+              "infeasible",
+              "available"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/CurrentDecisionInput"
+          },
+          "current": {
+            "$ref": "#/components/schemas/CurrentResult"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VesselDecisionResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs",
+          "current"
+        ],
+        "title": "CurrentDecisionResult"
+      },
+      "CurrentInput": {
+        "properties": {
+          "station_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Station Id"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "speed_mps": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed Mps"
+          },
+          "direction_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction Deg"
+          },
+          "direction_convention": {
+            "type": "string",
+            "const": "towards",
+            "title": "Direction Convention"
+          },
+          "course_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Deg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "station_id",
+          "observed_at",
+          "received_at",
+          "speed_mps",
+          "direction_deg",
+          "direction_convention",
+          "course_deg"
+        ],
+        "title": "CurrentInput"
+      },
+      "CurrentResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-current-v1",
+            "title": "Model Version",
+            "default": "example-current-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/CurrentInput"
+          },
+          "current_along_track_kn": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Along Track Kn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "CurrentResult"
+      },
+      "Deduction": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "points"
+        ],
+        "title": "Deduction"
+      },
+      "EstimatedSaving": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "fuel_saved_t": {
+            "type": "number",
+            "title": "Fuel Saved T"
+          },
+          "co2_saved_t": {
+            "type": "number",
+            "title": "Co2 Saved T"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "occurred_at",
+          "fuel_saved_t",
+          "co2_saved_t"
+        ],
+        "title": "EstimatedSaving"
+      },
+      "EtaInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "invalid"
+            ],
+            "title": "Position Status"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "distance_nm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Distance Nm",
+            "description": "Remaining route distance at observed_at, in nautical miles"
+          },
+          "current_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Current Speed Kn",
+            "description": "Simulated through-water speed at observed_at, in knots"
+          },
+          "wind_speed_mps": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wind Speed Mps"
+          },
+          "wind_incidence_deg": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Wind Incidence Deg",
+            "description": "Wind-from angle relative to course: 0 headwind, 180 tailwind"
+          },
+          "wave_height_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wave Height M"
+          },
+          "current_along_track_kn": {
+            "type": "number",
+            "title": "Current Along Track Kn",
+            "description": "Signed simulated current along the route, in knots"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "position_status",
+          "observed_at",
+          "received_at",
+          "distance_nm",
+          "current_speed_kn",
+          "wind_speed_mps",
+          "wind_incidence_deg",
+          "wave_height_m",
+          "current_along_track_kn"
+        ],
+        "title": "EtaInput"
+      },
+      "EtaResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-eta-v3",
+            "title": "Model Version",
+            "default": "example-eta-v3"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "unavailable",
+              "available"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/EtaInput"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta"
+          },
+          "weather_speed_loss_fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Speed Loss Fraction"
+          },
+          "distance_remaining_nm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Remaining Nm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "EtaResult"
+      },
+      "Event": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "approve",
+              "send",
+              "accept",
+              "reject",
+              "complete"
+            ],
+            "title": "Action"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "occurred_at",
+          "actor"
+        ],
+        "title": "Event"
+      },
+      "FleetInput": {
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "minimum": -9.223372036854776e+18,
+            "title": "Seed"
+          },
+          "ships": {
+            "items": {
+              "$ref": "#/components/schemas/FleetShip"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Ships"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seed",
+          "ships"
+        ],
+        "title": "FleetInput"
+      },
+      "FleetResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "unverified_example_scenario",
+            "title": "Kind",
+            "default": "unverified_example_scenario"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-fleet-v1",
+            "title": "Model Version",
+            "default": "example-fleet-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/FleetInput"
+          },
+          "ships": {
+            "items": {
+              "$ref": "#/components/schemas/GeneratedShip"
+            },
+            "type": "array",
+            "title": "Ships"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "FleetResult"
+      },
+      "FleetShip": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "departure_port_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Departure Port Id"
+          },
+          "via_port_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Via Port Ids"
+          },
+          "destination_port_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Destination Port Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "min_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Min Speed Kn"
+          },
+          "max_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Speed Kn"
+          },
+          "route": {
+            "items": {
+              "$ref": "#/components/schemas/RoutePoint"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 2,
+            "title": "Route"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "departure_port_id",
+          "via_port_ids",
+          "destination_port_id",
+          "started_at",
+          "min_speed_kn",
+          "max_speed_kn",
+          "route"
+        ],
+        "title": "FleetShip"
+      },
+      "GeneratedShip": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "title": "Ship Id"
+          },
+          "departure_port_id": {
+            "type": "string",
+            "title": "Departure Port Id"
+          },
+          "via_port_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Via Port Ids"
+          },
+          "destination_port_id": {
+            "type": "string",
+            "title": "Destination Port Id"
+          },
+          "speed_kn": {
+            "type": "number",
+            "title": "Speed Kn"
+          },
+          "waypoints": {
+            "items": {
+              "$ref": "#/components/schemas/TrackPoint"
+            },
+            "type": "array",
+            "title": "Waypoints"
+          },
+          "geography_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Geography Status",
+            "default": "unverified"
+          },
+          "position_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Position Status",
+            "default": "unverified"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ship_id",
+          "departure_port_id",
+          "via_port_ids",
+          "destination_port_id",
+          "speed_kn",
+          "waypoints"
+        ],
+        "title": "GeneratedShip"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoricalObservation": {
+        "properties": {
+          "original_index": {
+            "type": "integer",
+            "title": "Original Index"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/AisSample"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "invalid"
+            ],
+            "title": "Position Status"
+          },
+          "position_available": {
+            "type": "boolean",
+            "title": "Position Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "original_index",
+          "sample",
+          "position_status",
+          "position_available"
+        ],
+        "title": "HistoricalObservation"
+      },
+      "IncidentInput": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Record Id"
+          },
+          "vessel_id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Vessel Id"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Events"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "vts",
+              "coast_guard"
+            ],
+            "title": "Target"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_id",
+          "vessel_id",
+          "events",
+          "target",
+          "reason"
+        ],
+        "title": "IncidentInput"
+      },
+      "JitInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "invalid"
+            ],
+            "title": "Position Status"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "berth_available_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Berth Available At"
+          },
+          "distance_nm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Distance Nm",
+            "description": "Remaining route distance at observed_at, in nautical miles"
+          },
+          "current_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Current Speed Kn",
+            "description": "Simulated through-water speed at observed_at, in knots"
+          },
+          "min_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Min Speed Kn"
+          },
+          "max_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Speed Kn"
+          },
+          "wind_speed_mps": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wind Speed Mps"
+          },
+          "wind_incidence_deg": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Wind Incidence Deg",
+            "description": "Wind-from angle relative to course: 0 headwind, 180 tailwind"
+          },
+          "wave_height_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wave Height M"
+          },
+          "current_along_track_kn": {
+            "type": "number",
+            "title": "Current Along Track Kn",
+            "description": "Signed simulated current along the route, in knots"
+          },
+          "fuel_reference_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fuel Reference Speed Kn"
+          },
+          "fuel_reference_t_per_hour": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fuel Reference T Per Hour"
+          },
+          "anchorage_fuel_t_per_hour": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Anchorage Fuel T Per Hour"
+          },
+          "co2_t_per_fuel_t": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Co2 T Per Fuel T"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "position_status",
+          "observed_at",
+          "received_at",
+          "berth_available_at",
+          "distance_nm",
+          "current_speed_kn",
+          "min_speed_kn",
+          "max_speed_kn",
+          "wind_speed_mps",
+          "wind_incidence_deg",
+          "wave_height_m",
+          "current_along_track_kn",
+          "fuel_reference_speed_kn",
+          "fuel_reference_t_per_hour",
+          "anchorage_fuel_t_per_hour",
+          "co2_t_per_fuel_t"
+        ],
+        "title": "JitInput"
+      },
+      "JitResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-jit-v3",
+            "title": "Model Version",
+            "default": "example-jit-v3"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "infeasible",
+              "unavailable",
+              "available"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/JitInput"
+          },
+          "weather_speed_loss_fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Speed Loss Fraction"
+          },
+          "distance_remaining_nm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Remaining Nm"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta"
+          },
+          "target_eta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Eta"
+          },
+          "recommended_speed_kn": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Speed Kn"
+          },
+          "current_wait_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Wait Hours"
+          },
+          "recommended_wait_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Wait Hours"
+          },
+          "current_fuel_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Fuel T"
+          },
+          "recommended_fuel_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Fuel T"
+          },
+          "fuel_saved_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Saved T"
+          },
+          "co2_saved_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co2 Saved T"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "JitResult"
+      },
+      "KpiInput": {
+        "properties": {
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "vessels": {
+            "items": {
+              "$ref": "#/components/schemas/VesselSnapshot"
+            },
+            "type": "array",
+            "title": "Vessels"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationSnapshot"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "savings_complete": {
+            "type": "boolean",
+            "title": "Savings Complete"
+          },
+          "estimated_savings": {
+            "items": {
+              "$ref": "#/components/schemas/EstimatedSaving"
+            },
+            "type": "array",
+            "title": "Estimated Savings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observed_at",
+          "received_at",
+          "vessels",
+          "recommendations",
+          "savings_complete",
+          "estimated_savings"
+        ],
+        "title": "KpiInput"
+      },
+      "KpiResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/KpiInput"
+          },
+          "refresh_interval_seconds": {
+            "type": "integer",
+            "const": 300,
+            "title": "Refresh Interval Seconds",
+            "default": 300
+          },
+          "day_timezone": {
+            "type": "string",
+            "const": "Asia/Seoul",
+            "title": "Day Timezone",
+            "default": "Asia/Seoul"
+          },
+          "approaching_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approaching Count"
+          },
+          "anchored_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchored Count"
+          },
+          "average_anchored_wait_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Anchored Wait Hours"
+          },
+          "attention_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attention Count"
+          },
+          "sent_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent Count"
+          },
+          "accepted_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Count"
+          },
+          "acceptance_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Percent"
+          },
+          "estimated_fuel_saved_today_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Fuel Saved Today T"
+          },
+          "estimated_co2_saved_today_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Co2 Saved Today T"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "KpiResult"
+      },
+      "LiveAisResponse": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "live",
+            "title": "Source Mode",
+            "default": "live"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_configured",
+              "invalid_configuration",
+              "dependency_missing",
+              "connecting",
+              "subscribed",
+              "disconnected"
+            ],
+            "title": "Status"
+          },
+          "freshness": {
+            "type": "string",
+            "const": "not_assessed",
+            "title": "Freshness",
+            "default": "not_assessed"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/LivePosition"
+            },
+            "type": "array",
+            "title": "Positions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "LiveAisResponse"
+      },
+      "LivePosition": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "live",
+            "title": "Source Mode",
+            "default": "live"
+          },
+          "source": {
+            "type": "string",
+            "const": "aisstream",
+            "title": "Source",
+            "default": "aisstream"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "observed_at": {
+            "type": "null",
+            "title": "Observed At"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "invalid",
+              "unverified"
+            ],
+            "title": "Position Status"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Codes"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          },
+          "berth_assignment_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Berth Assignment Status",
+            "default": "held"
+          },
+          "raw": {
+            "$ref": "#/components/schemas/AisStreamPosition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "received_at",
+          "position_status",
+          "reason_codes",
+          "raw"
+        ],
+        "title": "LivePosition"
+      },
+      "MapItem": {
+        "properties": {
+          "vessel": {
+            "$ref": "#/components/schemas/MapVessel"
+          },
+          "position_available": {
+            "type": "boolean",
+            "title": "Position Available"
+          },
+          "display_state": {
+            "type": "string",
+            "enum": [
+              "sailing",
+              "expected_waiting",
+              "anchored",
+              "needs_verification"
+            ],
+            "title": "Display State"
+          },
+          "alert_status": {
+            "type": "string",
+            "enum": [
+              "alert",
+              "none",
+              "unknown"
+            ],
+            "title": "Alert Status"
+          },
+          "marker_hint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "red_diamond"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marker Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vessel",
+          "position_available",
+          "display_state",
+          "alert_status",
+          "marker_hint"
+        ],
+        "title": "MapItem"
+      },
+      "MapVessel": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "latitude_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude Deg"
+          },
+          "longitude_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude Deg"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "invalid"
+            ],
+            "title": "Position Status"
+          },
+          "navigation_state": {
+            "type": "string",
+            "enum": [
+              "sailing",
+              "expected_waiting",
+              "anchored"
+            ],
+            "title": "Navigation State"
+          },
+          "reliability_score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reliability Score"
+          },
+          "track_anomaly": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Anomaly"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "observed_at",
+          "received_at",
+          "latitude_deg",
+          "longitude_deg",
+          "position_status",
+          "navigation_state",
+          "reliability_score",
+          "track_anomaly"
+        ],
+        "title": "MapVessel"
+      },
+      "MarineResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "attempted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempted At"
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObservationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_configured",
+                  "collection_failed",
+                  "collection_overdue",
+                  "invalid_collection_time"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "freshness": {
+            "type": "string",
+            "const": "not_assessed",
+            "title": "Freshness",
+            "default": "not_assessed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "attempted_at",
+          "observation",
+          "reason"
+        ],
+        "title": "MarineResponse"
+      },
+      "MarineSeriesInput": {
+        "properties": {
+          "schema_name": {
+            "type": "string",
+            "enum": [
+              "sea_observation",
+              "buoy_observation"
+            ],
+            "title": "Schema Name"
+          },
+          "station_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Station Id"
+          },
+          "query_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Query At"
+          },
+          "records": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SeaObservation"
+                },
+                {
+                  "$ref": "#/components/schemas/BuoyObservation"
+                }
+              ]
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Records"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_name",
+          "station_id",
+          "query_at",
+          "records"
+        ],
+        "title": "MarineSeriesInput"
+      },
+      "MarineSeriesResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/MarineSeriesInput"
+          },
+          "freshness": {
+            "type": "string",
+            "const": "not_assessed",
+            "title": "Freshness",
+            "default": "not_assessed"
+          },
+          "refresh_interval_seconds": {
+            "type": "integer",
+            "const": 600,
+            "title": "Refresh Interval Seconds",
+            "default": 600
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeaObservation"
+              },
+              {
+                "$ref": "#/components/schemas/BuoyObservation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "received_at",
+          "inputs"
+        ],
+        "title": "MarineSeriesResult"
+      },
+      "Message": {
+        "properties": {
+          "PositionReport": {
+            "$ref": "#/components/schemas/PositionReport"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "PositionReport"
+        ],
+        "title": "Message"
+      },
+      "NavigationInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "invalid"
+            ],
+            "title": "Position Status"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "distance_nm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Distance Nm",
+            "description": "Remaining route distance at observed_at, in nautical miles"
+          },
+          "current_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Current Speed Kn",
+            "description": "Simulated through-water speed at observed_at, in knots"
+          },
+          "wind_speed_mps": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wind Speed Mps"
+          },
+          "wind_incidence_deg": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Wind Incidence Deg",
+            "description": "Wind-from angle relative to course: 0 headwind, 180 tailwind"
+          },
+          "wave_height_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wave Height M"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "position_status",
+          "observed_at",
+          "received_at",
+          "distance_nm",
+          "current_speed_kn",
+          "wind_speed_mps",
+          "wind_incidence_deg",
+          "wave_height_m"
+        ],
+        "title": "NavigationInput"
+      },
+      "ObservationResponse": {
+        "properties": {
+          "station_id": {
+            "type": "string",
+            "title": "Station Id"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "source": {
+            "type": "string",
+            "const": "kma_marine_observation",
+            "title": "Source"
+          },
+          "source_mode": {
+            "type": "string",
+            "const": "live",
+            "title": "Source Mode"
+          },
+          "wind_direction_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Direction Deg",
+            "description": "Wind direction in degrees"
+          },
+          "wind_speed_mps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Speed Mps",
+            "description": "Wind speed in metres per second"
+          },
+          "significant_wave_height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Significant Wave Height M",
+            "description": "Significant wave height in metres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station_id",
+          "observed_at",
+          "received_at",
+          "source",
+          "source_mode",
+          "wind_direction_deg",
+          "wind_speed_mps",
+          "significant_wave_height_m"
+        ],
+        "title": "ObservationResponse"
+      },
+      "OperationResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "storage": {
+            "type": "string",
+            "const": "client_supplied_not_persisted",
+            "title": "Storage",
+            "default": "client_supplied_not_persisted"
+          },
+          "external_transmission": {
+            "type": "boolean",
+            "const": false,
+            "title": "External Transmission",
+            "default": false
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved",
+              "pending",
+              "accepted",
+              "rejected",
+              "requested",
+              "completed"
+            ],
+            "title": "Status"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationInput"
+              },
+              {
+                "$ref": "#/components/schemas/IncidentInput"
+              }
+            ],
+            "title": "Input"
+          }
+        },
+        "type": "object",
+        "required": [
+          "computed_at",
+          "status",
+          "input"
+        ],
+        "title": "OperationResult"
+      },
+      "PlannedCall": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "title": "Ship Id"
+          },
+          "berth_id": {
+            "type": "string",
+            "title": "Berth Id"
+          },
+          "eta": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Eta"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "wait_hours": {
+            "type": "number",
+            "title": "Wait Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ship_id",
+          "berth_id",
+          "eta",
+          "starts_at",
+          "ends_at",
+          "wait_hours"
+        ],
+        "title": "PlannedCall"
+      },
+      "PositionReport": {
+        "properties": {
+          "UserID": {
+            "type": "integer",
+            "maximum": 999999999.0,
+            "minimum": 1.0,
+            "title": "Userid"
+          },
+          "Valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "Latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "Longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "Sog": {
+            "type": "number",
+            "title": "Sog"
+          },
+          "Cog": {
+            "type": "number",
+            "title": "Cog"
+          },
+          "Timestamp": {
+            "type": "integer",
+            "maximum": 63.0,
+            "minimum": 0.0,
+            "title": "Timestamp"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "UserID",
+          "Valid",
+          "Latitude",
+          "Longitude",
+          "Sog",
+          "Cog",
+          "Timestamp"
+        ],
+        "title": "PositionReport"
+      },
+      "RadarBatchInput": {
+        "properties": {
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/RadarObject"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Objects"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "objects"
+        ],
+        "title": "RadarBatchInput"
+      },
+      "RadarBatchResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/RadarBatchInput"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/RadarItem"
+            },
+            "type": "array",
+            "title": "Objects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "RadarBatchResult"
+      },
+      "RadarItem": {
+        "properties": {
+          "original_index": {
+            "type": "integer",
+            "title": "Original Index"
+          },
+          "object": {
+            "$ref": "#/components/schemas/RadarObject"
+          },
+          "position_available": {
+            "type": "boolean",
+            "title": "Position Available"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "unavailable"
+            ],
+            "title": "Position Status"
+          },
+          "ship_association": {
+            "type": "string",
+            "const": "unknown",
+            "title": "Ship Association",
+            "default": "unknown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "original_index",
+          "object",
+          "position_available",
+          "position_status"
+        ],
+        "title": "RadarItem"
+      },
+      "RadarObject": {
+        "properties": {
+          "sensor_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Sensor Id"
+          },
+          "object_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Object Id"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "latitude_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude Deg"
+          },
+          "longitude_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude Deg"
+          },
+          "speed_kn": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed Kn"
+          },
+          "course_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Deg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sensor_id",
+          "object_id",
+          "observed_at",
+          "received_at",
+          "latitude_deg",
+          "longitude_deg",
+          "speed_kn",
+          "course_deg"
+        ],
+        "title": "RadarObject"
+      },
+      "RecommendationInput": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Record Id"
+          },
+          "vessel_id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Vessel Id"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Events"
+          },
+          "position_verified": {
+            "type": "boolean",
+            "title": "Position Verified"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_id",
+          "vessel_id",
+          "events",
+          "position_verified"
+        ],
+        "title": "RecommendationInput"
+      },
+      "RecommendationSnapshot": {
+        "properties": {
+          "recommendation_id": {
+            "type": "string",
+            "title": "Recommendation Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved",
+              "pending",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "recommendation_id",
+          "status"
+        ],
+        "title": "RecommendationSnapshot"
+      },
+      "ReliabilityInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "coordinate_valid": {
+            "type": "boolean",
+            "title": "Coordinate Valid"
+          },
+          "provider_valid": {
+            "type": "boolean",
+            "title": "Provider Valid"
+          },
+          "position_jump": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Jump"
+          },
+          "speed_anomaly": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed Anomaly"
+          },
+          "radar_match": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radar Match"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "observed_at",
+          "received_at",
+          "coordinate_valid",
+          "provider_valid",
+          "position_jump",
+          "speed_anomaly",
+          "radar_match"
+        ],
+        "title": "ReliabilityInput"
+      },
+      "ReliabilityResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-reliability-v2",
+            "title": "Model Version",
+            "default": "example-reliability-v2"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/ReliabilityInput"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "deductions": {
+            "items": {
+              "$ref": "#/components/schemas/Deduction"
+            },
+            "type": "array",
+            "title": "Deductions"
+          },
+          "alert": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert"
+          },
+          "position_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Position Status",
+            "default": "unverified"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          },
+          "berth_assignment_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Berth Assignment Status",
+            "default": "held"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "ReliabilityResult"
+      },
+      "ReoptimizationInput": {
+        "properties": {
+          "previous": {
+            "$ref": "#/components/schemas/JitInput"
+          },
+          "updated": {
+            "$ref": "#/components/schemas/JitInput"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "previous",
+          "updated"
+        ],
+        "title": "ReoptimizationInput"
+      },
+      "ReoptimizationResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "changed_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changed Fields"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/JitResult"
+          },
+          "updated": {
+            "$ref": "#/components/schemas/JitResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "computed_at",
+          "changed_fields",
+          "previous",
+          "updated"
+        ],
+        "title": "ReoptimizationResult"
+      },
+      "RoutePoint": {
+        "properties": {
+          "latitude_deg": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude Deg"
+          },
+          "longitude_deg": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude Deg"
+          },
+          "port_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "latitude_deg",
+          "longitude_deg"
+        ],
+        "title": "RoutePoint"
+      },
+      "SampleCheck": {
+        "properties": {
+          "sample_index": {
+            "type": "integer",
+            "title": "Sample Index"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Codes"
+          },
+          "speed_from_previous_kn": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed From Previous Kn"
+          },
+          "anomaly": {
+            "type": "boolean",
+            "title": "Anomaly"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sample_index",
+          "reason_codes",
+          "anomaly"
+        ],
+        "title": "SampleCheck"
+      },
+      "SeaForecast": {
+        "properties": {
+          "regId": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Regid"
+          },
+          "tmFc": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tmfc"
+          },
+          "numEf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Numef"
+          },
+          "wd1": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wd1"
+          },
+          "wdTnd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wdtnd"
+          },
+          "wd2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wd2"
+          },
+          "ws1": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws1"
+          },
+          "ws2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws2"
+          },
+          "wh1": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wh1"
+          },
+          "wh2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wh2"
+          },
+          "wf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wf"
+          },
+          "wfCd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wfcd"
+          },
+          "rnYn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rnyn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "regId",
+          "tmFc",
+          "numEf"
+        ],
+        "title": "SeaForecast"
+      },
+      "SeaForecastPage": {
+        "properties": {
+          "resultCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Resultcode"
+          },
+          "resultMsg": {
+            "type": "string",
+            "title": "Resultmsg"
+          },
+          "numOfRows": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Numofrows"
+          },
+          "pageNo": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pageno"
+          },
+          "totalCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Totalcount"
+          },
+          "dataType": {
+            "type": "string",
+            "enum": [
+              "JSON",
+              "XML"
+            ],
+            "title": "Datatype"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SeaForecast"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resultCode",
+          "resultMsg",
+          "numOfRows",
+          "pageNo",
+          "totalCount",
+          "dataType",
+          "items"
+        ],
+        "title": "SeaForecastPage",
+        "description": "Simulation envelope preserving the supplied metadata and decoded items."
+      },
+      "SeaObservation": {
+        "properties": {
+          "TP": {
+            "type": "string",
+            "title": "Tp"
+          },
+          "STN_ID": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Stn Id"
+          },
+          "STN_KO": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Stn Ko"
+          },
+          "TM": {
+            "type": "string",
+            "title": "Tm"
+          },
+          "WH": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wh"
+          },
+          "WD": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wd"
+          },
+          "WS": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws"
+          },
+          "WS_GST": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws Gst"
+          },
+          "TW": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tw"
+          },
+          "TA": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ta"
+          },
+          "PA": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pa"
+          },
+          "HM": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "TP",
+          "STN_ID",
+          "STN_KO",
+          "TM",
+          "WH",
+          "WD",
+          "WS"
+        ],
+        "title": "SeaObservation"
+      },
+      "SensorPosition": {
+        "properties": {
+          "latitude_deg": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude Deg"
+          },
+          "longitude_deg": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude Deg"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "latitude_deg",
+          "longitude_deg",
+          "observed_at",
+          "received_at"
+        ],
+        "title": "SensorPosition"
+      },
+      "SimulatedVesselDetails": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "ship_type": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Type"
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Length M"
+          },
+          "draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Draft M"
+          },
+          "mmsi": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 999999999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mmsi"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "ship_type",
+          "length_m",
+          "draft_m",
+          "observed_at",
+          "received_at"
+        ],
+        "title": "SimulatedVesselDetails"
+      },
+      "SimulationResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "data_kind": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "forecast"
+            ],
+            "title": "Data Kind"
+          },
+          "schema_name": {
+            "type": "string",
+            "enum": [
+              "sea_observation",
+              "buoy_observation",
+              "sea_forecast",
+              "small_zone_forecast"
+            ],
+            "title": "Schema Name"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "forecast_issued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Issued At"
+          },
+          "forecast_valid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Valid At"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_kind",
+          "schema_name",
+          "data"
+        ],
+        "title": "SimulationResult"
+      },
+      "SmallZoneForecast": {
+        "properties": {
+          "tma_fc": {
+            "type": "string",
+            "title": "Tma Fc"
+          },
+          "tma_ef": {
+            "type": "string",
+            "title": "Tma Ef"
+          },
+          "Lzone": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Lzone"
+          },
+          "Szone": {
+            "type": "integer",
+            "maximum": 9.0,
+            "minimum": 1.0,
+            "title": "Szone"
+          },
+          "lat_lb": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat Lb"
+          },
+          "lon_lb": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon Lb"
+          },
+          "lat_lt": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat Lt"
+          },
+          "lon_lt": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon Lt"
+          },
+          "lat_rt": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat Rt"
+          },
+          "lon_rt": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon Rt"
+          },
+          "lat_rb": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat Rb"
+          },
+          "lon_rb": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon Rb"
+          },
+          "wh_sig": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wh Sig"
+          },
+          "wvprd_max": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wvprd Max"
+          },
+          "wvdr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wvdr"
+          },
+          "ws": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws"
+          },
+          "wd": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wd"
+          },
+          "vs": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vs"
+          },
+          "rain": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rain"
+          },
+          "tw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tw"
+          },
+          "swell": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Swell"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tma_fc",
+          "tma_ef",
+          "Lzone",
+          "Szone",
+          "lat_lb",
+          "lon_lb",
+          "lat_lt",
+          "lon_lt",
+          "lat_rt",
+          "lon_rt",
+          "lat_rb",
+          "lon_rb"
+        ],
+        "title": "SmallZoneForecast"
+      },
+      "TimelineConflict": {
+        "properties": {
+          "berth_id": {
+            "type": "string",
+            "title": "Berth Id"
+          },
+          "segment_ids": {
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Segment Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "berth_id",
+          "segment_ids"
+        ],
+        "title": "TimelineConflict"
+      },
+      "TimelineInput": {
+        "properties": {
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "today",
+              "12h",
+              "48h"
+            ],
+            "title": "View"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineSegment"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Segments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observed_at",
+          "received_at",
+          "view",
+          "segments"
+        ],
+        "title": "TimelineInput"
+      },
+      "TimelineItem": {
+        "properties": {
+          "segment": {
+            "$ref": "#/components/schemas/TimelineSegment"
+          },
+          "visible_starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Visible Starts At"
+          },
+          "visible_ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Visible Ends At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segment",
+          "visible_starts_at",
+          "visible_ends_at"
+        ],
+        "title": "TimelineItem"
+      },
+      "TimelineResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/TimelineInput"
+          },
+          "window_starts_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Starts At"
+          },
+          "window_ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Ends At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineConflict"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "TimelineResult"
+      },
+      "TimelineSegment": {
+        "properties": {
+          "segment_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Segment Id"
+          },
+          "berth_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Berth Id"
+          },
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "loading",
+              "scheduled",
+              "waiting"
+            ],
+            "title": "Kind"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "segment_id",
+          "berth_id",
+          "ship_id",
+          "kind",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "TimelineSegment"
+      },
+      "TrackInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "departure_port_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Departure Port Id"
+          },
+          "via_port_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Via Port Ids"
+          },
+          "destination_port_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Destination Port Id"
+          },
+          "max_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Speed Kn"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "query_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Query At"
+          },
+          "waypoints": {
+            "items": {
+              "$ref": "#/components/schemas/TrackPoint"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 2,
+            "title": "Waypoints"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "departure_port_id",
+          "via_port_ids",
+          "destination_port_id",
+          "max_speed_kn",
+          "observed_at",
+          "received_at",
+          "query_at",
+          "waypoints"
+        ],
+        "title": "TrackInput"
+      },
+      "TrackPoint": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "latitude_deg": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude Deg"
+          },
+          "longitude_deg": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude Deg"
+          },
+          "port_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "latitude_deg",
+          "longitude_deg"
+        ],
+        "title": "TrackPoint"
+      },
+      "TrackResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "geography_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Geography Status",
+            "default": "unverified"
+          },
+          "position_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Position Status",
+            "default": "unverified"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/TrackInput"
+          },
+          "latitude_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude Deg"
+          },
+          "longitude_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude Deg"
+          },
+          "position_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "simulation_history",
+                  "simulation_prediction"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "TrackResult"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VesselDecisionInput": {
+        "properties": {
+          "ship_type": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Type"
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Length M"
+          },
+          "draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Draft M"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/BerthCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "min_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Min Speed Kn"
+          },
+          "max_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Speed Kn"
+          },
+          "fuel_reference_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fuel Reference Speed Kn"
+          },
+          "fuel_reference_t_per_hour": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fuel Reference T Per Hour"
+          },
+          "anchorage_fuel_t_per_hour": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Anchorage Fuel T Per Hour"
+          },
+          "co2_t_per_fuel_t": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Co2 T Per Fuel T"
+          },
+          "navigation": {
+            "$ref": "#/components/schemas/EtaInput"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_type",
+          "length_m",
+          "draft_m",
+          "candidates",
+          "min_speed_kn",
+          "max_speed_kn",
+          "fuel_reference_speed_kn",
+          "fuel_reference_t_per_hour",
+          "anchorage_fuel_t_per_hour",
+          "co2_t_per_fuel_t",
+          "navigation"
+        ],
+        "title": "VesselDecisionInput"
+      },
+      "VesselDecisionResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "unavailable",
+              "infeasible",
+              "available"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/VesselDecisionInput"
+          },
+          "eta_result": {
+            "$ref": "#/components/schemas/EtaResult"
+          },
+          "berth_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BerthResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "jit_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JitResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs",
+          "eta_result"
+        ],
+        "title": "VesselDecisionResult"
+      },
+      "VesselDetailsInput": {
+        "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/AisAnalysisInput"
+          },
+          "navigation_state": {
+            "type": "string",
+            "enum": [
+              "sailing",
+              "expected_waiting",
+              "anchored"
+            ],
+            "title": "Navigation State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "analysis",
+          "navigation_state"
+        ],
+        "title": "VesselDetailsInput"
+      },
+      "VesselDetailsResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/VesselDetailsInput"
+          },
+          "analysis": {
+            "$ref": "#/components/schemas/AisAnalysisResult"
+          },
+          "map_item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MapItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          },
+          "berth_assignment_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Berth Assignment Status",
+            "default": "held"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs",
+          "analysis"
+        ],
+        "title": "VesselDetailsResult"
+      },
+      "VesselHistoryInput": {
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/SimulatedVesselDetails"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/AisSample"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Observations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "details",
+          "starts_at",
+          "ends_at",
+          "observations"
+        ],
+        "title": "VesselHistoryInput"
+      },
+      "VesselHistoryResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/VesselHistoryInput"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/HistoricalObservation"
+            },
+            "type": "array",
+            "title": "Observations"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          },
+          "berth_assignment_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Berth Assignment Status",
+            "default": "held"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "VesselHistoryResult"
+      },
+      "VesselMapInput": {
+        "properties": {
+          "vessels": {
+            "items": {
+              "$ref": "#/components/schemas/MapVessel"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Vessels"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vessels"
+        ],
+        "title": "VesselMapInput"
+      },
+      "VesselMapResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/VesselMapInput"
+          },
+          "vessels": {
+            "items": {
+              "$ref": "#/components/schemas/MapItem"
+            },
+            "type": "array",
+            "title": "Vessels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "VesselMapResult"
+      },
+      "VesselSnapshot": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "title": "Ship Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "approaching",
+              "anchored",
+              "other"
+            ],
+            "title": "State"
+          },
+          "anchored_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchored At"
+          },
+          "requires_attention": {
+            "type": "boolean",
+            "title": "Requires Attention"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "state",
+          "requires_attention"
+        ],
+        "title": "VesselSnapshot"
+      },
+      "VsrInput": {
+        "properties": {
+          "ship_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ship Id"
+          },
+          "zone_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Zone Id"
+          },
+          "position_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "invalid"
+            ],
+            "title": "Position Status"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "inside_zone": {
+            "type": "boolean",
+            "title": "Inside Zone"
+          },
+          "speed_kn": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Speed Kn"
+          },
+          "limit_kn": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Limit Kn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ship_id",
+          "zone_id",
+          "position_status",
+          "observed_at",
+          "received_at",
+          "inside_zone",
+          "speed_kn",
+          "limit_kn"
+        ],
+        "title": "VsrInput"
+      },
+      "VsrResult": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "kind": {
+            "type": "string",
+            "const": "example_estimate",
+            "title": "Kind",
+            "default": "example_estimate"
+          },
+          "model_version": {
+            "type": "string",
+            "const": "example-vsr-v1",
+            "title": "Model Version",
+            "default": "example-vsr-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "unavailable",
+              "outside",
+              "compliant",
+              "exceeded"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/VsrInput"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "computed_at",
+          "inputs"
+        ],
+        "title": "VsrResult"
+      }
+    }
+  }
+}

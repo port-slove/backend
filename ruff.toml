@@ -1,0 +1,7 @@
+# Lint the entire repository, including harness and app code.
+target-version = "py312"
+line-length = 110
+extend-exclude = [".venv", "venv", "node_modules", "dist", "build"]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]

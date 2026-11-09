@@ -1,0 +1,6 @@
+# Tooling for CI. Install application dependencies separately once app source is added.
+ruff>=0.9,<1
+bandit>=1.8,<2
+alembic>=1.17.1,<2
+SQLAlchemy>=2,<3
+psycopg[binary]>=3.2,<4

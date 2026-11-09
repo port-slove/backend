@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "alembic_configs": ["alembic.ini", "backend/alembic.ini", "app/alembic.ini", "src/alembic.ini"],
+  "test_url_env": "POPO_TEST_DATABASE_URL",
+  "model_file_names": ["models.py", "model.py", "database.py", "db.py"],
+  "model_folder_names": ["models", "db", "database"],
+  "ignored_directories": [".git", ".venv", "venv", "node_modules", "tests", "test", "scripts", "docs", ".agents", ".claude"]
+}

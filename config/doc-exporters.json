@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {"category": "api", "argv": ["python3", "-m", "scripts.export_openapi"], "target": "docs/api/openapi.json", "format": "json"}
+  ]
+}

@@ -1,0 +1,342 @@
+"""Marine observation API. A collection provider has not yet been connected."""
+
+import asyncio
+import os
+from contextlib import asynccontextmanager, suppress
+from datetime import datetime, timezone
+from functools import partial
+from typing import Callable, Literal
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+from app.ais_simulation import AisSimulationResult, AisStreamPosition, inspect_position
+from app.ais_live import AisLiveCollector, LivePosition, parse_box
+from app.ais_analysis_simulation import AisAnalysisInput, AisAnalysisResult, analyze_ais
+from app.ais_track_validation import AisTrackInput, AisTrackResult, validate_ais_track
+from app.alerts_simulation import AlertsInput, AlertsResult, build_alerts
+from app.arrival_order_simulation import ArrivalOrderInput, ArrivalOrderResult, optimize_arrival_order
+from app.berth_simulation import BerthInput, BerthResult, recommend_berth
+from app.cargo_impact_simulation import CargoImpactInput, CargoImpactResult, calculate_cargo_impact
+from app.current_decision_simulation import CurrentDecisionInput, CurrentDecisionResult, decide_with_current
+from app.cargo_prediction_simulation import (
+    CargoPredictionInput,
+    CargoPredictionResult,
+    predict_cargo_completion,
+)
+from app.eta_simulation import EtaInput, EtaResult, calculate_eta
+from app.fleet_simulation import FleetInput, FleetResult, generate_fleet
+from app.jit_simulation import JitInput, JitResult, calculate_jit
+from app.kpi_simulation import KpiInput, KpiResult, calculate_kpis
+from app.kma_schemas import (
+    BuoyObservation,
+    SeaForecast,
+    SeaForecastPage,
+    SeaObservation,
+    SimulationResult,
+    SmallZoneForecast,
+    parse_time,
+)
+from app.kma_marine import fetch_observation
+from app.marine_collection import INTERVAL, CollectionResult, MarineCollector
+from app.marine_observation import KST
+from app.marine_series_simulation import MarineSeriesInput, MarineSeriesResult, latest_simulated_observation
+from app.ocean_current_simulation import CurrentInput, CurrentResult, project_current
+from app.operations_simulation import IncidentInput, OperationResult, RecommendationInput, simulate_operation
+from app.radar_crosscheck_simulation import CrosscheckInput, CrosscheckResult, crosscheck
+from app.radar_input_simulation import RadarBatchInput, RadarBatchResult, ingest_radar_batch
+from app.reliability_simulation import ReliabilityInput, ReliabilityResult, score_reliability
+from app.reoptimization_simulation import ReoptimizationInput, ReoptimizationResult, reoptimize
+from app.timeline_simulation import TimelineInput, TimelineResult, build_timeline
+from app.track_simulation import TrackInput, TrackResult, sample_track
+from app.vsr_simulation import VsrInput, VsrResult, check_vsr
+from app.vessel_decision_simulation import VesselDecisionInput, VesselDecisionResult, simulate_decision
+from app.vessel_details_simulation import VesselDetailsInput, VesselDetailsResult, analyze_vessel
+from app.vessel_history_simulation import VesselHistoryInput, VesselHistoryResult, query_vessel_history
+from app.vessel_map_simulation import VesselMapInput, VesselMapResult, build_vessel_map
+
+
+class ObservationResponse(BaseModel):
+    station_id: str
+    observed_at: datetime
+    received_at: datetime
+    source: Literal["kma_marine_observation"]
+    source_mode: Literal["live"]
+    wind_direction_deg: float | None = Field(description="Wind direction in degrees")
+    wind_speed_mps: float | None = Field(description="Wind speed in metres per second")
+    significant_wave_height_m: float | None = Field(description="Significant wave height in metres")
+
+
+class MarineResponse(BaseModel):
+    status: Literal["available", "unavailable"]
+    attempted_at: datetime | None
+    observation: ObservationResponse | None
+    reason: (
+        Literal["not_configured", "collection_failed", "collection_overdue", "invalid_collection_time"] | None
+    )
+    freshness: Literal["not_assessed"] = "not_assessed"
+
+
+class LiveAisResponse(BaseModel):
+    source_mode: Literal["live"] = "live"
+    status: Literal[
+        "not_configured",
+        "invalid_configuration",
+        "dependency_missing",
+        "connecting",
+        "subscribed",
+        "disconnected",
+    ]
+    freshness: Literal["not_assessed"] = "not_assessed"
+    positions: list[LivePosition] = Field(default_factory=list)
+
+
+def create_app(
+    get_latest: Callable[[], CollectionResult | None] | None = None,
+    clock: Callable[[], datetime] | None = None,
+) -> FastAPI:
+    collector: MarineCollector | None = None
+    ais_collector: AisLiveCollector | None = None
+    ais_status = "not_configured"
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        nonlocal collector, ais_collector, ais_status
+        tasks = []
+        key = os.environ.get("POPO_KMA_API_KEY", "").strip()
+        station = os.environ.get("POPO_KMA_STATION_ID", "").strip()
+        if get_latest is None and key and station:
+            collector = MarineCollector(partial(fetch_observation, station, key))
+
+            async def poll() -> None:
+                while True:
+                    await asyncio.to_thread(collector.collect_if_due, datetime.now(timezone.utc))
+                    await asyncio.sleep(INTERVAL.total_seconds())
+
+            tasks.append(asyncio.create_task(poll()))
+        ais_key = os.environ.get("POPO_AISSTREAM_API_KEY", "").strip()
+        box = os.environ.get("POPO_AISSTREAM_BBOX", "").strip()
+        if ais_key and box:
+            try:
+                bbox = parse_box(box)
+                from websockets.asyncio.client import connect
+            except ValueError:
+                ais_status = "invalid_configuration"
+            except ImportError:
+                ais_status = "dependency_missing"
+            else:
+                ais_collector = AisLiveCollector(ais_key, bbox, connect)
+                tasks.append(asyncio.create_task(ais_collector.run()))
+        try:
+            yield
+        finally:
+            for task in tasks:
+                task.cancel()
+            for task in tasks:
+                with suppress(asyncio.CancelledError):
+                    await task
+
+    application = FastAPI(title="POPO API", version="0.1.0", lifespan=lifespan)
+
+    @application.get("/v1/ais/positions", response_model=LiveAisResponse)
+    async def live_ais_positions() -> LiveAisResponse:
+        return LiveAisResponse(
+            status=ais_collector.status if ais_collector else ais_status,
+            positions=list(ais_collector.records.values()) if ais_collector else [],
+        )
+
+    @application.post("/v1/simulation/recommendation-record", response_model=OperationResult)
+    def simulate_recommendation_record(data: RecommendationInput) -> OperationResult:
+        try:
+            return simulate_operation(data, datetime.now(timezone.utc))
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @application.post("/v1/simulation/incident-record", response_model=OperationResult)
+    def simulate_incident_record(data: IncidentInput) -> OperationResult:
+        try:
+            return simulate_operation(data, datetime.now(timezone.utc))
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @application.post("/v1/simulation/ais-position", response_model=AisSimulationResult)
+    def simulate_ais_position(report: AisStreamPosition) -> AisSimulationResult:
+        return inspect_position(report, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/ais-track-validation", response_model=AisTrackResult)
+    def simulate_ais_track_validation(data: AisTrackInput) -> AisTrackResult:
+        return validate_ais_track(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/ais-analysis", response_model=AisAnalysisResult)
+    def simulate_ais_analysis(data: AisAnalysisInput) -> AisAnalysisResult:
+        return analyze_ais(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/alerts", response_model=AlertsResult)
+    def simulate_alerts(data: AlertsInput) -> AlertsResult:
+        return build_alerts(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/jit", response_model=JitResult)
+    def simulate_jit(data: JitInput) -> JitResult:
+        return calculate_jit(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/eta", response_model=EtaResult)
+    def simulate_eta(data: EtaInput) -> EtaResult:
+        return calculate_eta(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/reliability", response_model=ReliabilityResult)
+    def simulate_reliability(data: ReliabilityInput) -> ReliabilityResult:
+        return score_reliability(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/berth-recommendation", response_model=BerthResult)
+    def simulate_berth_recommendation(data: BerthInput) -> BerthResult:
+        return recommend_berth(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/vsr-check", response_model=VsrResult)
+    def simulate_vsr_check(data: VsrInput) -> VsrResult:
+        return check_vsr(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/kpis", response_model=KpiResult)
+    def simulate_kpis(data: KpiInput) -> KpiResult:
+        return calculate_kpis(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/berth-timeline", response_model=TimelineResult)
+    def simulate_berth_timeline(data: TimelineInput) -> TimelineResult:
+        return build_timeline(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/arrival-order", response_model=ArrivalOrderResult)
+    def simulate_arrival_order(data: ArrivalOrderInput) -> ArrivalOrderResult:
+        return optimize_arrival_order(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/reoptimization", response_model=ReoptimizationResult)
+    def simulate_reoptimization(data: ReoptimizationInput) -> ReoptimizationResult:
+        return reoptimize(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/vessel-track", response_model=TrackResult)
+    def simulate_vessel_track(data: TrackInput) -> TrackResult:
+        return sample_track(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/fleet", response_model=FleetResult)
+    def simulate_fleet(data: FleetInput) -> FleetResult:
+        return generate_fleet(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/vessel-map", response_model=VesselMapResult)
+    def simulate_vessel_map(data: VesselMapInput) -> VesselMapResult:
+        return build_vessel_map(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/vessel-details", response_model=VesselDetailsResult)
+    def simulate_vessel_details(data: VesselDetailsInput) -> VesselDetailsResult:
+        return analyze_vessel(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/vessel-history", response_model=VesselHistoryResult)
+    def simulate_vessel_history(data: VesselHistoryInput) -> VesselHistoryResult:
+        return query_vessel_history(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/vessel-decision", response_model=VesselDecisionResult)
+    def simulate_vessel_decision(data: VesselDecisionInput) -> VesselDecisionResult:
+        return simulate_decision(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/current-vessel-decision", response_model=CurrentDecisionResult)
+    def simulate_current_vessel_decision(data: CurrentDecisionInput) -> CurrentDecisionResult:
+        return decide_with_current(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/cargo-prediction", response_model=CargoPredictionResult)
+    def simulate_cargo_prediction(data: CargoPredictionInput) -> CargoPredictionResult:
+        return predict_cargo_completion(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/cargo-impact", response_model=CargoImpactResult)
+    def simulate_cargo_impact(data: CargoImpactInput) -> CargoImpactResult:
+        return calculate_cargo_impact(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/radar-crosscheck", response_model=CrosscheckResult)
+    def simulate_radar_crosscheck(data: CrosscheckInput) -> CrosscheckResult:
+        return crosscheck(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/radar-objects", response_model=RadarBatchResult)
+    def simulate_radar_objects(data: RadarBatchInput) -> RadarBatchResult:
+        return ingest_radar_batch(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/sea-observation", response_model=SimulationResult)
+    def simulate_sea_observation(record: SeaObservation) -> SimulationResult:
+        return SimulationResult(
+            data_kind="observation",
+            schema_name="sea_observation",
+            observed_at=parse_time(record.TM, "%Y%m%d%H%M", KST),
+            data=record.model_dump(),
+        )
+
+    @application.post("/v1/simulation/marine-series", response_model=MarineSeriesResult)
+    def simulate_marine_series(data: MarineSeriesInput) -> MarineSeriesResult:
+        return latest_simulated_observation(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/ocean-current", response_model=CurrentResult)
+    def simulate_ocean_current(data: CurrentInput) -> CurrentResult:
+        return project_current(data, datetime.now(timezone.utc))
+
+    @application.post("/v1/simulation/buoy-observation", response_model=SimulationResult)
+    def simulate_buoy_observation(record: BuoyObservation) -> SimulationResult:
+        return SimulationResult(
+            data_kind="observation",
+            schema_name="buoy_observation",
+            observed_at=parse_time(record.TM, "%Y%m%d%H%M", KST),
+            data=record.model_dump(),
+        )
+
+    @application.post("/v1/simulation/sea-forecast", response_model=SimulationResult)
+    def simulate_sea_forecast(record: SeaForecast) -> SimulationResult:
+        return SimulationResult(data_kind="forecast", schema_name="sea_forecast", data=record.model_dump())
+
+    @application.post("/v1/simulation/sea-forecast-page", response_model=SimulationResult)
+    def simulate_sea_forecast_page(record: SeaForecastPage) -> SimulationResult:
+        return SimulationResult(data_kind="forecast", schema_name="sea_forecast", data=record.model_dump())
+
+    @application.post("/v1/simulation/small-zone-forecast", response_model=SimulationResult)
+    def simulate_small_zone_forecast(record: SmallZoneForecast) -> SimulationResult:
+        return SimulationResult(
+            data_kind="forecast",
+            schema_name="small_zone_forecast",
+            forecast_issued_at=parse_time(record.tma_fc, "%Y%m%d%H", timezone.utc),
+            forecast_valid_at=parse_time(record.tma_ef, "%Y%m%d%H", timezone.utc),
+            data=record.model_dump(),
+        )
+
+    @application.get("/v1/marine-observation", response_model=MarineResponse)
+    def get_marine_observation() -> MarineResponse:
+        result = get_latest() if get_latest else collector.last_result if collector else None
+        if result is None:
+            return MarineResponse(
+                status="unavailable", attempted_at=None, observation=None, reason="not_configured"
+            )
+        now = clock() if clock else datetime.now(timezone.utc)
+        attempt = result.attempted_at
+        if (
+            now.tzinfo is None
+            or now.utcoffset() is None
+            or attempt.tzinfo is None
+            or attempt.utcoffset() is None
+            or attempt > now
+        ):
+            return MarineResponse(
+                status="unavailable", attempted_at=None, observation=None, reason="invalid_collection_time"
+            )
+        if result.status != "available" or result.observation is None:
+            return MarineResponse(
+                status="unavailable",
+                attempted_at=attempt,
+                observation=None,
+                reason="collection_failed",
+            )
+        if now - attempt >= INTERVAL:
+            return MarineResponse(
+                status="unavailable", attempted_at=attempt, observation=None, reason="collection_overdue"
+            )
+        return MarineResponse(
+            status="available",
+            attempted_at=result.attempted_at,
+            observation=ObservationResponse.model_validate(result.observation, from_attributes=True),
+            reason=None,
+        )
+
+    return application
+
+
+app = create_app()

@@ -1,0 +1,3 @@
+// POPO database schema placeholder.
+// 실제 테이블, 컬럼, FK, 인덱스 등이 확정될 때까지 임의의 엔티티를 만들지 않는다.
+// 테이블 추가 시 DBML Table ... { ... } 와 Ref 관계를 작성한다.

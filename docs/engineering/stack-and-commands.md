@@ -1,0 +1,28 @@
+# 저장소 연동 시 기술 스택·명령 등록
+
+현재 관측 정규화 코드와 FastAPI 조회 서버가 있다. Python 의존성은 `requirements.txt`에 명시하며 설치 후 `python -m uvicorn app.api.main:app --reload`로 실행한다. 실제 외부 공급자와 수집 실행기는 아직 연결되지 않았다.
+기존 논의에서 백엔드는 FastAPI, 데이터 스트림은 Redis Streams, 실행 환경은 Docker Compose를 고려한다. 다른 프레임워크·폴더 구조는 단정하지 않는다.
+
+## 소스 확장 시 할 일
+1. 실제 manifest (`pyproject.toml`, `requirements.txt`, `package.json`, `compose.yaml` 등)와 실행 경로 확인.
+2. 빌드/정적/단위/계약/통합 명령을 로컬에서 재현한 뒤 `config/app-checks.json`에 **명령 배열**로 입력. 쉘 파이프/리디렉션이 필요한 경우 저장소의 검증된 스크립트에 넣고 이 파일에서는 그 스크립트를 호출.
+3. 통합 테스트 의존 서비스는 CI에서 안전한 테스트 전용 환경으로 기동. 외부 실제 AIS/VTS/해경/권고 전송 금지.
+4. API 라우트와 DB 모델/마이그레이션 생성 경로에 맞춰 `config/docs-sync.json` 패턴을 수정한다. `config/doc-exporters.json`에 FastAPI OpenAPI 생성 명령과 DBML 스키마 출력 명령을 등록한다. 출력은 표준출력으로 전달하고 저장된 명세와 비교한다.
+5. README의 설치·실행·환경 변수·구성요소 설명을 실제 저장소에 맞게 수정하고 `docs/architecture/ARCHITECTURE.md`, `docs/api/README.md`, `docs/db/ERD.md`에도 반영한다.
+6. `python3 scripts/harness/run_app_checks.py`, `python3 scripts/harness/check_docs.py --base <비교 커밋> --run-exporters` 및 GitHub Actions 실행 결과 확인. 브랜치 보호에 CI 필수 체크 설정.
+
+검사 명령이 없다고 테스트를 생략하는 것이 아니라, **앱 소스가 발견되면 설정 누락으로 실패**시키는 구조다. 감지 가능한 표준 경로 이외의 구조를 쓰면 `config/app-checks.json`의 `app_indicators`를 보완해야 한다.
+
+## Python 정적 분석·보안·DB 검사 (v4)
+```bash
+python3 -m pip install -r config/harness-requirements.txt
+python3 scripts/harness/check_python_quality.py
+python3 scripts/harness/check_db.py --static-only
+# DB 코드가 있으면 격리 실행 구현 전까지 FAIL (실제 DB에 접속하지 않음)
+python3 scripts/harness/check_db.py
+```
+- DB 모델이 생기면 Alembic 구조와 안전하게 격리된 테스트 DB 검사가 필요하다. 현재 실제 DB 검사는 구현되지 않았다.
+- `config/app-checks.json`의 lint/unit/contract/integration 설정은 기존대로 별도 연결한다. Ruff/Bandit/Alembic은 고정된 독립 게이트이므로 앱 테스트 명령을 빼더라도 생략되지 않는다.
+- 애플리케이션 의존성은 실제 `requirements.txt`/`pyproject.toml`을 통해 CI 설치한다. 더 복잡한 설치·모노레포 구조라면 CI 설치 단계를 조정하고 명세와 README를 같이 갱신한다.
+
+AISStream 수집은 `requirements.txt`의 websockets가 필요하다. 서버 환경변수 `POPO_AISSTREAM_API_KEY`와 `POPO_AISSTREAM_BBOX`를 모두 설정할 때만 구독을 시도한다. 좌표는 최소위도,최소경도,최대위도,최대경도다. 실제 공급자 연결은 아직 검증하지 않았다.

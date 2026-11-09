@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "code_extensions": [
+    ".py",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".sql",
+    ".go",
+    ".java",
+    ".kt",
+    ".rs",
+    ".prisma"
+  ],
+  "code_ignored_prefixes": [
+    "scripts/harness/",
+    "tests/",
+    "test/",
+    "docs/",
+    ".agents/",
+    ".claude/"
+  ],
+  "rules": [
+    {
+      "id": "api",
+      "patterns": [
+        "api/**",
+        "**/api/**",
+        "routes/**",
+        "**/routes/**",
+        "routers/**",
+        "**/routers/**",
+        "**/endpoints/**",
+        "**/schemas/**",
+        "**/dto/**",
+        "**/openapi.*"
+      ],
+      "required_docs": [
+        "docs/api/openapi.json"
+      ],
+      "review_docs": [
+        "docs/api/README.md",
+        "docs/engineering/contracts.md"
+      ]
+    },
+    {
+      "id": "database",
+      "patterns": [
+        "**/models/**",
+        "models/**",
+        "**/migrations/**",
+        "migrations/**",
+        "**/alembic/**",
+        "alembic/**",
+        "**/schema.prisma",
+        "**/schema.sql",
+        "**/entities/**",
+        "entities/**"
+      ],
+      "required_docs": [
+        "docs/db/schema.dbml",
+        "docs/db/ERD.md"
+      ],
+      "review_docs": [
+        "docs/engineering/contracts.md"
+      ]
+    },
+    {
+      "id": "simulation",
+      "patterns": [
+        "app/*simulation.py",
+        "app/kma_schemas.py",
+        "app/ais_track_validation.py",
+        "**/simulation/**",
+        "simulation/**",
+        "**/simulator/**",
+        "simulator/**",
+        "**/producer.py",
+        "producer.py"
+      ],
+      "required_docs": [
+        "docs/simulation/SIMULATION.md"
+      ],
+      "review_docs": [
+        "docs/engineering/invariants.md",
+        "docs/product/MVP_SCOPE.md"
+      ]
+    },
+    {
+      "id": "runtime",
+      "patterns": [
+        "Dockerfile",
+        "**/Dockerfile",
+        "**/Dockerfile.*",
+        "compose.yaml",
+        "compose.yml",
+        "docker-compose.yml",
+        "docker-compose.yaml",
+        "**/compose.yaml",
+        "**/compose.yml",
+        "**/docker-compose.yml",
+        "**/docker-compose.yaml",
+        "**/.env.example",
+        ".env.example",
+        "**/pyproject.toml",
+        "pyproject.toml",
+        "**/requirements*.txt",
+        "requirements*.txt",
+        "**/package.json",
+        "package.json",
+        "**/next.config.*",
+        "**/vite.config.*"
+      ],
+      "required_docs": [
+        "README.md",
+        "docs/engineering/stack-and-commands.md"
+      ],
+      "review_docs": [
+        "docs/architecture/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "harness",
+      "patterns": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".claude/**",
+        ".agents/**",
+        "scripts/harness/**",
+        "config/**",
+        ".github/workflows/**",
+        "ruff.toml",
+        "config/harness-requirements.txt"
+      ],
+      "required_docs": [
+        "docs/harness/VALIDATION.md"
+      ],
+      "review_docs": [
+        "README.md",
+        "docs/harness/WORKFLOW.md"
+      ]
+    }
+  ]
+}
