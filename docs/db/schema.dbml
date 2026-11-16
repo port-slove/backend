@@ -1,3 +1,35 @@
-// POPO database schema placeholder.
-// 실제 테이블, 컬럼, FK, 인덱스 등이 확정될 때까지 임의의 엔티티를 만들지 않는다.
-// 테이블 추가 시 DBML Table ... { ... } 와 Ref 관계를 작성한다.
+// POPO database schema (SQLite, 표준 sqlite3 사용). 구현 위치: app/ais_store.py
+// 원본 AIS 관측만 저장한다. 검증·신뢰도·권고 결과는 별도 테이블로 추가한다.
+
+Table ais_observations {
+  id integer [pk, increment]
+  port_code text [not null, note: 'incheon(기준) | busan(보조) | custom(BBOX 직접 지정)']
+  mmsi integer [not null, note: 'AISStream UserID']
+  received_at_utc text [not null, note: 'ISO 8601 UTC. 서버 수신 시각. 관측 시각 아님']
+  provider_time_utc text [note: 'MetaData.time_utc 원문. 파싱하지 않음']
+  latitude real [not null, note: 'deg. 원본 값 그대로 저장. 범위 밖이면 position_status=invalid']
+  longitude real [not null, note: 'deg']
+  sog_kn real [not null, note: 'kn (AISStream Sog)']
+  cog_deg real [not null, note: 'deg']
+  provider_valid integer [not null, note: '0 | 1, 공급자 Valid 플래그']
+  position_status text [not null, note: 'unverified | invalid']
+  reason_codes text [not null, note: 'JSON 배열 문자열']
+  source text [not null, note: "고정값 'aisstream'"]
+  source_mode text [not null, note: "고정값 'live'"]
+
+  indexes {
+    (port_code, mmsi, received_at_utc) [name: 'ix_ais_observations_port_mmsi_time']
+  }
+}
+
+Table mvp_recommendation_runs {
+  run_id integer [pk, increment]
+  port_code text [not null, note: 'incheon | busan']
+  evaluated_at_utc text [not null, note: 'ISO 8601 UTC. 계산 기준 시각']
+  input_json text [not null, note: '요청 원문(JSON). 선석 가용시각은 simulation 입력']
+  result_json text [not null, note: '계산 결과(JSON). 권고는 전송·승인되지 않은 상태']
+
+  indexes {
+    (port_code, evaluated_at_utc) [name: 'ix_mvp_recommendation_runs_port_time']
+  }
+}

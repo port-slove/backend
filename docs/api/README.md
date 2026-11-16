@@ -49,3 +49,15 @@
 
 ### 실제 AISStream 수집
 `GET /v1/ais/positions`는 서버의 구독 상태와 메모리 내 선박별 최근 위치 최대 1,000건을 반환한다. `POPO_AISSTREAM_API_KEY`와 `POPO_AISSTREAM_BBOX`(최소위도,최소경도,최대위도,최대경도)를 설정해야 한다. 상태는 미설정, 설정 오류, 의존성 미설치, 연결 중, 구독 확인 또는 연결 끊김을 구분한다. 수신시각은 UTC이며 단일 AIS 초만으로 전체 관측시각을 복원할 수 없으므로 null이다. 신선도 미평가, 위치 미검증, 권고·배정 보류다. 실연결은 아직 검증하지 않았다. 끊긴 동안 기존 값이 남을 수 있으니 연결 상태와 수신 시각을 함께 확인해야 한다.
+
+### 인천 기준 MVP 수직 흐름 (`/v1/mvp/*`)
+- 모든 결과는 저장된 AISStream 원본 관측(`source_mode=live`)과 요청에 명시된 모의 입력(`source=simulation`)에서만 계산한다. 응답의 `assumptions`에 가정 A1–A14가 함께 나온다. 가정은 설계 값이며 공식 기준이 아니다.
+- `GET /v1/mvp/vessels?port=incheon|busan`: 선박별 최신 위치, `freshness`(최신 관측이 30분 넘으면 `stale`, 점수는 바뀌지 않음), 지도 상태(`under_way`·`stationary`·`verification_required`), 신뢰도 점수·상태·감점 근거를 반환한다. 관측이 없으면 `data_status=no_observations`이다.
+- `GET /v1/mvp/alerts?port=`: 신뢰도 점수 40 미만 또는 항적 이상 선박을 심각도 순(`high` → `medium`)으로 반환한다. 조치는 `verification_required`이며 실제 VTS·해경 통보는 하지 않는다.
+- `GET /v1/mvp/kpis?port=`: 접근(기준점 30 nm 이내·신선) 선박 수, 정지 접근 선박 수, 경고 수. 최근 권고 실행 결과가 있으면 권고·보류 수, 평균 현재 대기시간(h), 연료 절감(t), CO₂ 절감(tCO₂)을 더한다. 권고 전송이 범위 밖이므로 `acceptance_rate`는 항상 `null`이며 사유는 `no_transmission_in_mvp`다. 실행 결과가 없으면 값은 `null`이다.
+- `POST /v1/mvp/recommendations`: 요청의 선석 가용시각(`berths[].available_at_utc`, 반드시 시간대 포함)과 선박 제원(속도 범위, 기준 속도·연료)으로 선박별 계획을 계산해 실행 결과를 `mvp_recommendation_runs`에 저장한다.
+  - `eta_utc`: 현재 속도로 기준점에 도착하는 시각. `target_eta_utc`: `max(eta, 선석 가용시각)`. 두 값은 별도 필드다.
+  - `required_speed_kn`: 목표 도착까지 필요한 속도. 최소·최대 범위를 벗어나도 클램프하지 않는다.
+  - `status`: `advised`(권고속도 제시), `held`(신뢰도 경고 또는 최신 위치 무효), `infeasible`(목표 과거 또는 최대 속도 초과), `review`(최소 속도 미만이면 묘박 대기 검토), `eta_unavailable`(정지), `spec_missing`(제원 누락), `berth_unavailable`(선석 입력 없음), `no_observation`(관측 없음).
+  - 응답의 `berth_timeline[].source`는 항상 `simulation`이다. 이 API는 권고를 전송하거나 선석을 배정하지 않는다.
+- 연료는 `기준 연료 × (속도/기준 속도)³`로 가정했고, 묘박 대기 연료는 반영하지 않는다. CO₂는 3.114 tCO₂/t 환산 가정을 쓴다.
