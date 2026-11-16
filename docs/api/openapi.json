@@ -5,6 +5,168 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/v1/mvp/vessels": {
+      "get": {
+        "summary": "Mvp Vessels",
+        "operationId": "mvp_vessels_v1_mvp_vessels_get",
+        "parameters": [
+          {
+            "name": "port",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "incheon",
+                "busan"
+              ],
+              "type": "string",
+              "default": "incheon",
+              "title": "Port"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mvp/alerts": {
+      "get": {
+        "summary": "Mvp Alerts",
+        "operationId": "mvp_alerts_v1_mvp_alerts_get",
+        "parameters": [
+          {
+            "name": "port",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "incheon",
+                "busan"
+              ],
+              "type": "string",
+              "default": "incheon",
+              "title": "Port"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mvp/kpis": {
+      "get": {
+        "summary": "Mvp Kpis",
+        "operationId": "mvp_kpis_v1_mvp_kpis_get",
+        "parameters": [
+          {
+            "name": "port",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "incheon",
+                "busan"
+              ],
+              "type": "string",
+              "default": "incheon",
+              "title": "Port"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mvp/recommendations": {
+      "post": {
+        "summary": "Mvp Recommendations",
+        "operationId": "mvp_recommendations_v1_mvp_recommendations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/ais/positions": {
       "get": {
         "summary": "Live Ais Positions",
@@ -2109,6 +2271,27 @@
           "allowed_ship_types"
         ],
         "title": "BerthCandidate"
+      },
+      "BerthIn": {
+        "properties": {
+          "berth_id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Berth Id"
+          },
+          "available_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Available At Utc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "berth_id",
+          "available_at_utc"
+        ],
+        "title": "BerthIn"
       },
       "BerthInput": {
         "properties": {
@@ -5424,6 +5607,51 @@
         ],
         "title": "RecommendationInput"
       },
+      "RecommendationRequest": {
+        "properties": {
+          "port": {
+            "type": "string",
+            "enum": [
+              "incheon",
+              "busan"
+            ],
+            "title": "Port"
+          },
+          "now_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now Utc"
+          },
+          "berths": {
+            "items": {
+              "$ref": "#/components/schemas/BerthIn"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Berths"
+          },
+          "vessels": {
+            "items": {
+              "$ref": "#/components/schemas/VesselSpecIn"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Vessels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "port"
+        ],
+        "title": "RecommendationRequest"
+      },
       "RecommendationSnapshot": {
         "properties": {
           "recommendation_id": {
@@ -7406,6 +7634,85 @@
           "requires_attention"
         ],
         "title": "VesselSnapshot"
+      },
+      "VesselSpecIn": {
+        "properties": {
+          "mmsi": {
+            "type": "integer",
+            "maximum": 999999999.0,
+            "minimum": 1.0,
+            "title": "Mmsi"
+          },
+          "berth_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Berth Id"
+          },
+          "min_speed_kn": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 60.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Speed Kn"
+          },
+          "max_speed_kn": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 60.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Speed Kn"
+          },
+          "ref_speed_kn": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 60.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Speed Kn"
+          },
+          "ref_fuel_t_per_h": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Fuel T Per H"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mmsi"
+        ],
+        "title": "VesselSpecIn"
       },
       "VsrInput": {
         "properties": {

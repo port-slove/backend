@@ -2,16 +2,20 @@
 
 import asyncio
 import os
+import sqlite3
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 from functools import partial
+from pathlib import Path
 from typing import Callable, Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from app.ais_simulation import AisSimulationResult, AisStreamPosition, inspect_position
-from app.ais_live import AisLiveCollector, LivePosition, parse_box
+from app.ais_live import PORT_BOXES, AisLiveCollector, LivePosition, parse_box
+from app.api.mvp_routes import register_mvp_routes
+from app.ais_store import AisObservationStore
 from app.ais_analysis_simulation import AisAnalysisInput, AisAnalysisResult, analyze_ais
 from app.ais_track_validation import AisTrackInput, AisTrackResult, validate_ais_track
 from app.alerts_simulation import AlertsInput, AlertsResult, build_alerts
@@ -91,9 +95,13 @@ class LiveAisResponse(BaseModel):
     positions: list[LivePosition] = Field(default_factory=list)
 
 
+DEFAULT_AIS_DB_PATH = "data/ais_observations.sqlite"
+
+
 def create_app(
     get_latest: Callable[[], CollectionResult | None] | None = None,
     clock: Callable[[], datetime] | None = None,
+    ais_db_path: str | None = None,
 ) -> FastAPI:
     collector: MarineCollector | None = None
     ais_collector: AisLiveCollector | None = None
@@ -115,17 +123,29 @@ def create_app(
 
             tasks.append(asyncio.create_task(poll()))
         ais_key = os.environ.get("POPO_AISSTREAM_API_KEY", "").strip()
-        box = os.environ.get("POPO_AISSTREAM_BBOX", "").strip()
+        ais_port = os.environ.get("POPO_AISSTREAM_PORT", "").strip().lower()
+        box = os.environ.get("POPO_AISSTREAM_BBOX", "").strip() or PORT_BOXES.get(ais_port, "")
         if ais_key and box:
             try:
                 bbox = parse_box(box)
                 from websockets.asyncio.client import connect
+
+                db_path = os.environ.get("POPO_AISSTREAM_DB_PATH", "").strip() or DEFAULT_AIS_DB_PATH
+                Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+                store = AisObservationStore(db_path)
             except ValueError:
                 ais_status = "invalid_configuration"
             except ImportError:
                 ais_status = "dependency_missing"
+            except sqlite3.Error:
+                ais_status = "storage_unavailable"
             else:
-                ais_collector = AisLiveCollector(ais_key, bbox, connect)
+                port_code = (
+                    ais_port
+                    if ais_port in PORT_BOXES and not os.environ.get("POPO_AISSTREAM_BBOX", "").strip()
+                    else "custom"
+                )
+                ais_collector = AisLiveCollector(ais_key, bbox, connect, store=store, port_code=port_code)
                 tasks.append(asyncio.create_task(ais_collector.run()))
         try:
             yield
@@ -137,6 +157,15 @@ def create_app(
                     await task
 
     application = FastAPI(title="POPO API", version="0.1.0", lifespan=lifespan)
+
+    def resolved_db_path() -> str:
+        return ais_db_path or os.environ.get("POPO_AISSTREAM_DB_PATH", "").strip() or DEFAULT_AIS_DB_PATH
+
+    register_mvp_routes(
+        application,
+        db_path=resolved_db_path,
+        clock=clock or (lambda: datetime.now(timezone.utc)),
+    )
 
     @application.get("/v1/ais/positions", response_model=LiveAisResponse)
     async def live_ais_positions() -> LiveAisResponse:

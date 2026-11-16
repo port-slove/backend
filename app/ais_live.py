@@ -2,7 +2,9 @@
 
 import asyncio
 import json
+import logging
 import secrets
+import sqlite3
 from collections import OrderedDict
 from datetime import datetime, timezone
 from math import isfinite
@@ -13,6 +15,14 @@ from pydantic import BaseModel, ValidationError
 from app.ais_simulation import AisStreamPosition, inspect_position
 
 URL = "wss://stream.aisstream.io/v0/stream"
+logger = logging.getLogger(__name__)
+
+# minLat,minLon,maxLat,maxLon. Assumed approximate approach areas, not verified port boundaries.
+# Incheon is the MVP reference port; Busan is the secondary port.
+PORT_BOXES: dict[str, str] = {
+    "incheon": "36.9,125.9,37.8,126.9",
+    "busan": "34.8,128.8,35.4,129.4",
+}
 
 
 class LivePosition(BaseModel):
@@ -43,11 +53,14 @@ def parse_box(value: str) -> list[list[float]]:
 
 
 class AisLiveCollector:
-    def __init__(self, key: str, box: list[list[float]], connect):
+    def __init__(self, key: str, box: list[list[float]], connect, store=None, port_code: str | None = None):
         self._key = key
         self._box = box
         self._connect = connect
+        self._store = store
+        self._port_code = port_code
         self.status = "connecting"
+        self.storage_error_count = 0
         self.records: OrderedDict[int, LivePosition] = OrderedDict()
 
     def ingest(self, frame: str | bytes, received_at: datetime) -> None:
@@ -73,6 +86,19 @@ class AisLiveCollector:
         self.records[mmsi] = pos
         if len(self.records) > 1000:
             self.records.popitem(last=False)
+        if self._store is not None and self._port_code is not None:
+            try:
+                self._store.insert(
+                    port_code=self._port_code,
+                    received_at=inspected.received_at,
+                    report=report,
+                    position_status=inspected.position_status,
+                    reason_codes=inspected.reason_codes,
+                )
+            except (sqlite3.Error, ValueError):
+                # Keep the live stream running; count the loss so it is visible.
+                self.storage_error_count += 1
+                logger.warning("AIS observation storage failed; observation not persisted")
 
     async def run(self) -> None:
         delay = 1.0
