@@ -11,39 +11,45 @@ from app.marine_observation import KST, MarineObservation, normalize_kma_observa
 HOST = "apihub.kma.go.kr"
 PATH = "/api/typ01/url/sea_obs.php"
 MAX_RESPONSE_BYTES = 1_000_000
-REQUIRED_FIELDS = {"STN_ID", "TM", "WH", "WD", "WS"}
+# 응답은 EUC-KR(CP949)이며 쉼표로 구분된다.
+RESPONSE_ENCODING = "cp949"
+# 응답 헤더 설명의 TP 코드: B 부이, C 파고부이, D 표준부이, L 등표, N 해양기상관측, F 기상, G 파랑, J 등대.
+PROVIDER_TYPES = frozenset({"B", "C", "D", "L", "N", "F", "G", "J"})
+# 열 순서: TP, TM(KST), STN_ID, STN_KO, LON, LAT, WH, WD, WS, WS_GST, TW, TA, PA, HM
+FIELD_COUNT = 14
+TM_INDEX, STN_INDEX, WH_INDEX, WD_INDEX, WS_INDEX = 1, 2, 6, 7, 8
+
+
+def _optional_number(text: str) -> float | None:
+    """Empty fields mean the provider has no value; anything else must parse as a number."""
+    return None if text == "" else float(text)
 
 
 def decode_observation(text: str, station_id: str, received_at: datetime) -> MarineObservation:
-    """Decode a labelled whitespace table, failing closed on unknown formats.
+    """Decode the comma-separated KMA sea observation table for one station.
 
-    The supplier's live response layout and missing-value codes remain unverified;
-    negative or malformed measurements therefore fail rather than become values.
+    Comment lines (starting with '#') are skipped. Unknown row shapes fail closed.
+    Empty measurement fields become None; negative or non-finite values are rejected
+    by normalize_kma_observation.
     """
-    header = None
     for line in text.splitlines():
-        fields = line.lstrip("# ").split()
-        if REQUIRED_FIELDS.issubset(fields):
-            if len(set(fields)) != len(fields):
-                raise CollectionError("invalid provider header")
-            header = fields
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
             continue
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        if header is None or len(fields) != len(header):
+        fields = [part.strip() for part in stripped.split(",")]
+        if len(fields) < FIELD_COUNT or fields[0] not in PROVIDER_TYPES:
             raise CollectionError("unrecognized provider response")
-        record = dict(zip(header, fields))
-        if record["STN_ID"] != station_id:
+        if fields[STN_INDEX] != station_id:
             continue
         try:
-            observed_at = datetime.strptime(record["TM"], "%Y%m%d%H%M").replace(tzinfo=KST)
+            observed_at = datetime.strptime(fields[TM_INDEX], "%Y%m%d%H%M").replace(tzinfo=KST)
             return normalize_kma_observation(
                 station_id=station_id,
                 observed_at_kst=observed_at,
                 received_at=received_at,
-                wind_direction_deg=float(record["WD"]),
-                wind_speed_mps=float(record["WS"]),
-                significant_wave_height_m=float(record["WH"]),
+                wind_direction_deg=_optional_number(fields[WD_INDEX]),
+                wind_speed_mps=_optional_number(fields[WS_INDEX]),
+                significant_wave_height_m=_optional_number(fields[WH_INDEX]),
             )
         except (ValueError, OverflowError) as exc:
             raise CollectionError("invalid provider observation") from exc
@@ -70,7 +76,7 @@ def fetch_observation(
         payload = response.read(MAX_RESPONSE_BYTES + 1)
         if len(payload) > MAX_RESPONSE_BYTES:
             raise CollectionError("provider response too large")
-        text = payload.decode("utf-8")
+        text = payload.decode(RESPONSE_ENCODING)
     except (HTTPException, TimeoutError, UnicodeError, OSError):
         raise CollectionError("provider request failed") from None
     finally:

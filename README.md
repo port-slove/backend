@@ -4,7 +4,7 @@
 
 초기 도메인 테스트: `python3 -m unittest discover -s tests -p 'test_marine*.py' -v`. 이는 전체 앱 검사나 외부 API 통합 검사를 대신하지 않는다.
 
-가상환경에서 `python -m pip install -r requirements.txt` 후 `python -m uvicorn app.api.main:app --reload`로 서버를 실행한다. `POPO_KMA_API_KEY`와 `POPO_KMA_STATION_ID`를 서버 환경변수로 설정하면 기상청 단일 관측 지점을 10분마다 조회한다. 미설정 시 `GET /v1/marine-observation`은 비가용을 반환한다. 실제 응답 형식·접속은 아직 검증하지 못했다. 키는 환경변수로만 제공하고 저장소에 기록하지 않는다. API 계약은 [API 가이드](docs/api/README.md)를 참조한다.
+가상환경에서 `python -m pip install -r requirements.txt` 후 `python -m uvicorn app.api.main:app --reload`로 서버를 실행한다. `POPO_KMA_API_KEY`와 `POPO_KMA_STATION_ID`를 서버 환경변수로 설정하면 기상청 단일 관측 지점을 10분마다 조회한다. 미설정 시 `GET /v1/marine-observation`은 비가용을 반환한다. 응답은 EUC-KR 인코딩의 쉼표 구분 표이며, 2026-11-22 실제 응답 샘플 형식에 맞춰 파싱한다. 결측값 규칙은 공식 활용가이드 확인 전까지 샘플 기준 가정이다. 키는 환경변수로만 제공하고 저장소에 기록하지 않는다. API 계약은 [API 가이드](docs/api/README.md)를 참조한다.
 
 제공된 기상 관측·예보 형식을 외부 API 없이 시험할 수 있는 시뮬레이션 입력 경로도 제공한다. 입력은 보관되지 않는다.
 사용자 제공 모의 관측 목록에서 지점별 마지막 관측을 조회할 수 있으며 10분 간격은 수집 주기 안내다.
