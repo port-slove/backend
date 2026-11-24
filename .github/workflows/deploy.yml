@@ -1,0 +1,42 @@
+name: Deploy
+
+# 수동 실행 전용: GitHub Actions 화면에서 "Run workflow"를 눌러야만 배포된다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare SSH key and host key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+
+      - name: Sync code to server
+        env:
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          rsync -az --delete --chown=popo:popo \
+            -e "ssh -i $HOME/.ssh/deploy_key -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            --exclude .git --exclude .github --exclude .venv --exclude data \
+            --exclude __pycache__ --exclude .idea --exclude .serena --exclude .agents \
+            --exclude .claude --exclude .ruff_cache \
+            ./ "$DEPLOY_TARGET:/home/popo/backend/"
+
+      - name: Install dependencies and restart service
+        env:
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" -o UserKnownHostsFile="$HOME/.ssh/known_hosts" "$DEPLOY_TARGET" \
+            'cd /home/popo/backend && .venv/bin/pip install -q -r requirements.txt && systemctl restart popo && sleep 3 && curl -fsS -o /dev/null http://127.0.0.1:3000/docs && echo "health check OK"'

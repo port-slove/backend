@@ -21,6 +21,7 @@
 - 앱 소스가 없으면 앱 검사는 `SKIP`로 남는다. 설정에 감지된 앱 소스가 생겼는데 검사 명령이 없으면 CI 실패. 스택 확정 후 검사의 실제 실행을 필수 상태 검사로 연결한다.
 - 검사 명령/CI 파일을 수정한 PR에서는 검증 경로 자체도 리뷰한다. CI 우회/스킵·테스트 삭제/약화는 허용하지 않는다.
 - 이 파일이 존재한다고 GitHub Actions/브랜치 보호가 이미 활성화된 건 아니다.
+- 배포 워크플로 `deploy.yml`은 `workflow_dispatch`(수동 실행)만 허용한다. 자동 배포는 없다. 필요한 GitHub Secrets는 `DEPLOY_SSH_KEY`(전용 배포 키), `DEPLOY_KNOWN_HOSTS`(서버 호스트 키), `DEPLOY_HOST`, `DEPLOY_USER`이며 값은 저장소에 기록하지 않는다. 배포는 `data/`, `.venv/`를 제외하고 서버의 `/etc/popo.env`는 건드리지 않는다. 서버 쪽 설정은 `docs/changes/2026-11-22-deploy-workflow.md`를 따른다.
 
 ## 5. v3 문서 동기화 자동 검사
 - `python3 scripts/harness/check_docs.py`는 필수 문서, Markdown 파일의 내부 상대경로 링크, OpenAPI 3.x 기본 구조와 동기화 설정을 정적으로 검사한다. 이 명령 **단독으로는 Git diff 검사를 하지 않는다.**
