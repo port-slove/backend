@@ -54,7 +54,9 @@ class AisLiveSubscriptionTests(unittest.TestCase):
                         return json.dumps(report)
                     await asyncio.Future()
 
-            collector = AisLiveCollector("fake-key", parse_box("35,128,36,130"), lambda *a, **kw: Socket(), sink)
+            collector = AisLiveCollector(
+                "fake-key", parse_box("35,128,36,130"), lambda *a, **kw: Socket(), sink
+            )
             task = asyncio.create_task(collector.run())
             await asyncio.wait_for(event.wait(), timeout=2)
             await asyncio.sleep(0.01)

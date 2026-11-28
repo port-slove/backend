@@ -156,7 +156,12 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             if last is not None and ts <= last:  # mirrors popo-ai: out-of-order is never judged
                 return httpx.Response(
                     200,
-                    json={"accepted": False, "mmsi": body["mmsi"], "alert_level": None, "reason": "out_of_order"},
+                    json={
+                        "accepted": False,
+                        "mmsi": body["mmsi"],
+                        "alert_level": None,
+                        "reason": "out_of_order",
+                    },
                 )
             self.last_ts[body["mmsi"]] = ts
             return httpx.Response(
@@ -192,7 +197,9 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(snap["position_status"], "unverified")
         self.assertEqual(json.loads(snap["raw"])["Message"]["PositionReport"]["UserID"], 123456789)
         with sqlite3.connect(self.db) as conn:
-            count = conn.execute("SELECT COUNT(*) FROM ais_observations WHERE source_mode='live'").fetchone()[0]
+            count = conn.execute("SELECT COUNT(*) FROM ais_observations WHERE source_mode='live'").fetchone()[
+                0
+            ]
         self.assertEqual(count, 1)
 
     async def test_invalid_position_is_kept_in_snapshot_and_raw_store(self):

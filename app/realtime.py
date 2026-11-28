@@ -4,7 +4,9 @@ Namespaces follow the architecture diagram: real:* is live data; sim:* belongs t
 and is never read or written here.
 """
 
+import asyncio
 import json
+import logging
 from datetime import datetime
 
 import redis.asyncio as redis
@@ -15,6 +17,7 @@ STATE_KEY = "real:state:{mmsi}"  # Snapshot (latest state)
 ANALYSIS_KEY = "real:analysis:{mmsi}"  # Redis · Results
 GROUP_STATE = "state-consumer"  # State Consumer
 GROUP_ANALYSIS = "analytics-worker"  # Analytics Worker
+logger = logging.getLogger(__name__)
 STREAM_MAXLEN = 200_000  # approximate cap; bounded memory on the 4-core VM
 DEFAULT_REDIS_URL = "redis://127.0.0.1:6379/0"
 
@@ -95,3 +98,21 @@ async def read_group(
 
 async def ack(client: redis.Redis, group: str, entry_id: str) -> None:
     await client.xack(EVENTS_STREAM, group, entry_id)
+
+
+async def supervise(name: str, factory, *, base_delay: float = 1.0, max_delay: float = 30.0) -> None:
+    """Run a long-lived worker and restart it after failures with exponential backoff.
+
+    Only the exception type is logged: exception text can contain connection details or credentials.
+    """
+    delay = base_delay
+    while True:
+        try:
+            await factory()
+            return
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.warning("%s stopped with %s; restarting in %.1fs", name, type(exc).__name__, delay)
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, max_delay)

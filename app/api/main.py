@@ -20,7 +20,7 @@ from app.ai_client import DEFAULT_AI_URL, AiClient
 from app.ais_live import PORT_BOXES, AisLiveCollector, LivePosition, parse_box
 from app.api.mvp_routes import register_mvp_routes
 from app.ais_store import AisObservationStore
-from app.realtime import ANALYSIS_KEY, DEFAULT_REDIS_URL, STATE_KEY, make_client, publish
+from app.realtime import ANALYSIS_KEY, DEFAULT_REDIS_URL, STATE_KEY, make_client, publish, supervise
 from app.ais_analysis_simulation import AisAnalysisInput, AisAnalysisResult, analyze_ais
 from app.ais_track_validation import AisTrackInput, AisTrackResult, validate_ais_track
 from app.alerts_simulation import AlertsInput, AlertsResult, build_alerts
@@ -190,9 +190,20 @@ def create_app(
                     publish=partial(publish, redis_client),
                     port_code=port_code,
                 )
-                tasks.append(asyncio.create_task(ais_collector.run()))
-                tasks.append(asyncio.create_task(state_consumer.run(redis_client, store)))
-                tasks.append(asyncio.create_task(analytics_worker.run(redis_client, ai_client, history)))
+                tasks.append(asyncio.create_task(supervise("ais-producer", ais_collector.run)))
+                tasks.append(
+                    asyncio.create_task(
+                        supervise("state-consumer", partial(state_consumer.run, redis_client, store))
+                    )
+                )
+                tasks.append(
+                    asyncio.create_task(
+                        supervise(
+                            "analytics-worker",
+                            partial(analytics_worker.run, redis_client, ai_client, history),
+                        )
+                    )
+                )
         try:
             yield
         finally:
