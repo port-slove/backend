@@ -56,6 +56,19 @@ def parse_box(value: str) -> list[list[float]]:
 
 
 Publisher = Callable[[dict[str, str]], Awaitable[None]]
+# Live Korean-waters traffic normally arrives every few seconds. A silent socket is treated as dead and reconnected.
+IDLE_TIMEOUT_SECONDS = 120.0
+
+
+async def _frames_with_idle_timeout(socket, idle_seconds: float):
+    """Yield frames from the socket; raise TimeoutError when nothing arrives for idle_seconds."""
+    iterator = socket.__aiter__()
+    while True:
+        try:
+            frame = await asyncio.wait_for(iterator.__anext__(), timeout=idle_seconds)
+        except StopAsyncIteration:
+            return
+        yield frame
 
 
 class AisLiveCollector:
@@ -124,7 +137,7 @@ class AisLiveCollector:
                             }
                         )
                     )
-                    async for frame in socket:
+                    async for frame in _frames_with_idle_timeout(socket, IDLE_TIMEOUT_SECONDS):
                         await self.ingest(frame, datetime.now(timezone.utc))
                         if self.status == "subscribed":
                             delay = 1.0

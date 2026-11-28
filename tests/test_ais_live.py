@@ -69,6 +69,55 @@ class AisLiveSubscriptionTests(unittest.TestCase):
         asyncio.run(scenario())
 
 
+class AisLiveIdleTests(unittest.TestCase):
+    def test_silent_socket_is_reconnected_after_idle_timeout(self):
+        from unittest.mock import patch as mock_patch
+
+        import app.ais_live as ais_live
+
+        opened = []
+
+        async def sink(fields):
+            return None
+
+        class SilentSocket:
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *args):
+                return None
+
+            async def send(self, value):
+                return None
+
+            def __aiter__(self):
+                return self
+
+            async def __anext__(self):
+                await asyncio.Future()
+
+        def connect(*args, **kwargs):
+            opened.append(1)
+            return SilentSocket()
+
+        async def scenario():
+            collector = AisLiveCollector("fake-key", parse_box("35,128,36,130"), connect, sink)
+            task = asyncio.create_task(collector.run())
+            await asyncio.sleep(1.5)  # first idle timeout + 1s reconnect backoff
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+
+        with (
+            mock_patch.object(ais_live, "IDLE_TIMEOUT_SECONDS", 0.05),
+            mock_patch.object(ais_live.secrets, "randbelow", lambda n: 0),
+        ):
+            with self.assertLogs("app.ais_live", level="WARNING") as logs:
+                asyncio.run(scenario())
+        self.assertGreaterEqual(len(opened), 2)
+        self.assertTrue(any("TimeoutError" in line for line in logs.output))
+
+
 class AisLiveApiConfigTests(unittest.TestCase):
     def test_unconfigured_and_invalid_config_api(self):
         with patch.dict("os.environ", {"POPO_AISSTREAM_API_KEY": "", "POPO_AISSTREAM_BBOX": ""}):
