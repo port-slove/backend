@@ -140,9 +140,9 @@ class AisLiveCollector:
             started = time.monotonic()
             first_position_logged = False
             try:
-                # The server-side handshake to AISStream measured 2.5s TLS and sometimes exceeded 10s; 30s avoids flapping.
+                # Measured from the server: DNS/TCP/TLS finish in ~0.5s, but AISStream sometimes answers the WebSocket upgrade after 11-29s. 60s avoids reconnect loops.
                 async with self._connect(
-                    URL, compression="deflate", open_timeout=30, max_size=1_000_000
+                    URL, compression="deflate", open_timeout=60, max_size=1_000_000
                 ) as socket:
                     logger.warning(
                         "AISStream attempt %d: handshake ok after %.1fs", attempt, time.monotonic() - started
