@@ -109,8 +109,9 @@ class AisLiveCollector:
         while True:
             self.status = "connecting"
             try:
+                # The server-side handshake to AISStream measured 2.5s TLS and sometimes exceeded 10s; 30s avoids flapping.
                 async with self._connect(
-                    URL, compression="deflate", open_timeout=10, max_size=1_000_000
+                    URL, compression="deflate", open_timeout=30, max_size=1_000_000
                 ) as socket:
                     await socket.send(
                         json.dumps(
