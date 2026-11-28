@@ -33,3 +33,25 @@ Table mvp_recommendation_runs {
     (port_code, evaluated_at_utc) [name: 'ix_mvp_recommendation_runs_port_time']
   }
 }
+
+Table ai_analysis_history {
+  id integer [pk, increment]
+  mmsi text [not null, note: 'AISStream UserID를 문자열로 저장']
+  port_code text [not null, note: 'incheon | busan | custom']
+  observed_at_utc text [note: 'ISO 8601 UTC. 공급자 관측 시각. 파싱 실패 시 NULL']
+  received_at_utc text [not null, note: 'ISO 8601 UTC. 서버 수신 시각']
+  computed_at_utc text [not null, note: 'ISO 8601 UTC. 판정 시각']
+  latency_ms real [note: '수신 처리 시작부터 판정 결과 기록까지 ms']
+  status text [not null, note: 'ok | unavailable | rejected_input | not_judged_invalid_position | not_judged_out_of_order | not_judged_too_close']
+  alert_level text [note: 'NORMAL | WARNING | CRITICAL. 판정이 없으면 NULL']
+  reason text [note: '판정 사유 코드 또는 not_judged 사유']
+  nll_score real [note: 'Transformer 음의 로그우도 점수. 판정이 없으면 NULL']
+  pred_next_lat real [note: '예측 다음 위치 deg']
+  pred_next_lon real [note: '예측 다음 위치 deg']
+  model text [not null, note: '예: transformer_b200.pt']
+  source_mode text [not null, note: "고정값 'live'"]
+
+  indexes {
+    (mmsi, computed_at_utc) [name: 'ix_ai_analysis_history_mmsi_time']
+  }
+}

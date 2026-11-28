@@ -6,6 +6,8 @@
 
 가상환경에서 `python -m pip install -r requirements.txt` 후 `python -m uvicorn app.api.main:app --reload`로 서버를 실행한다. `POPO_KMA_API_KEY`와 `POPO_KMA_STATION_ID`를 서버 환경변수로 설정하면 기상청 단일 관측 지점을 10분마다 조회한다. 미설정 시 `GET /v1/marine-observation`은 비가용을 반환한다. 응답은 EUC-KR 인코딩의 쉼표 구분 표이며, 2026-11-22 실제 응답 샘플 형식에 맞춰 파싱한다. 결측값 규칙은 공식 활용가이드 확인 전까지 샘플 기준 가정이다. 키는 환경변수로만 제공하고 저장소에 기록하지 않는다. API 계약은 [API 가이드](docs/api/README.md)를 참조한다.
 
+실시간 AIS 파이프라인은 Redis Streams가 필요하다. 설정은 `POPO_REDIS_URL`(기본 `redis://127.0.0.1:6379/0`)이며 Redis는 `127.0.0.1`에만 열고 `maxmemory 512mb`, `maxmemory-policy noeviction`으로 운영한다. 판정은 `popo-ai`(`services/popo-ai/`)의 `/predict`를 `POPO_AI_URL`(기본 `http://127.0.0.1:8000`)로 호출한다. 모델 파일(`transformer_b200.pt`)은 저장소에 없으며 서버 `/home/popo/ai_engine`에 해시로 검증해 둔다. Redis 테스트는 `POPO_TEST_REDIS_URL`(기본 `redis://127.0.0.1:6380/15`, DB 15를 비운다)에 연결할 수 있을 때만 실행되고, 없으면 건너뛴다.
+
 제공된 기상 관측·예보 형식을 외부 API 없이 시험할 수 있는 시뮬레이션 입력 경로도 제공한다. 입력은 보관되지 않는다.
 사용자 제공 모의 관측 목록에서 지점별 마지막 관측을 조회할 수 있으며 10분 간격은 수집 주기 안내다.
 모의 조류 방향·속도와 계획 침로로 ETA/JIT에 넣을 항로 방향 성분을 계산할 수 있다.

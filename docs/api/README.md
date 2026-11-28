@@ -48,7 +48,13 @@
 `POST /v1/simulation/recommendation-record`는 클라이언트가 제공한 순서별 `events`를 검증한다. `create → approve → send → accept/reject` 순서이며 send 이후 응답이 없으면 pending이다. `position_verified=false`이면 초안만 허용한다. `POST /v1/simulation/incident-record`는 `target`이 `vts` 또는 `coast_guard`인 `create → complete` 기록을 검증한다. 각 이벤트에는 UTC 오프셋이 있는 시각, actor, 선택적인 note가 필요하다. 시간 역행·미래 시각과 잘못된 상태 전이는 422다. 두 API는 입력 이력을 재계산할 뿐 저장, 인증, 실제 승인, 외부 전송을 하지 않는다. 클라이언트 입력의 검증 여부와 actor는 신뢰된 운영 증거가 아니다. KPI의 draft와 approved는 미전송이다.
 
 ### 실제 AISStream 수집
-`GET /v1/ais/positions`는 서버의 구독 상태와 메모리 내 선박별 최근 위치 최대 1,000건을 반환한다. `POPO_AISSTREAM_API_KEY`와 `POPO_AISSTREAM_BBOX`(최소위도,최소경도,최대위도,최대경도)를 설정해야 한다. 상태는 미설정, 설정 오류, 의존성 미설치, 연결 중, 구독 확인 또는 연결 끊김을 구분한다. 수신시각은 UTC이며 단일 AIS 초만으로 전체 관측시각을 복원할 수 없으므로 null이다. 신선도 미평가, 위치 미검증, 권고·배정 보류다. 실연결은 아직 검증하지 않았다. 끊긴 동안 기존 값이 남을 수 있으니 연결 상태와 수신 시각을 함께 확인해야 한다.
+`GET /v1/ais/positions`는 Redis 스냅샷(`real:state:{mmsi}`)에서 선박별 최신 위치를 읽어 반환한다. 메모리 내 값을 쓰지 않는다. `POPO_AISSTREAM_API_KEY`와 `POPO_AISSTREAM_BBOX`(최소위도,최소경도,최대위도,최대경도) 또는 `POPO_AISSTREAM_PORT`를 설정해야 하고, Redis는 `POPO_REDIS_URL`(기본 `redis://127.0.0.1:6379/0`)로 연결한다. 상태는 미설정, 설정 오류, 의존성 미설치, 저장소 오류, Redis 연결 불가, 연결 중, 구독 확인 또는 연결 끊김을 구분한다. 수신시각은 UTC이며 단일 AIS 초만으로 전체 관측시각을 복원할 수 없으므로 null이다. 신선도 미평가, 위치 미검증, 권고·배정 보류다.
+
+`GET /v1/ais/analysis`는 선박별 최신 판정(`real:analysis:{mmsi}`)을 반환한다. `status`가 `ok`일 때만 `alert_level`이 NORMAL/WARNING/CRITICAL이다. `unavailable`(popo-ai 응답 실패), `rejected_input`, `not_judged_*`는 `alert_level`이 null이며 정상으로 해석하지 않는다. `alert_level`은 참고 신호이고 권고는 항상 `held`다. 모든 결과에 `model`, `latency_ms`, `observed_at`, `computed_at`을 포함한다.
+
+`GET /v1/ais/analysis/history?mmsi=<숫자>&limit=<1~500>`은 SQLite `ai_analysis_history`에서 해당 선박의 최근 판정 이력을 최신순으로 반환한다. 보관 기간은 7일이다.
+
+`popo-ai` 서비스 주소는 `POPO_AI_URL`(기본 `http://127.0.0.1:8000`)이다. 요청 제한 시간은 0.5초이며 실패하면 정상으로 바꾸지 않고 `unavailable`로 기록한다.
 
 ### 인천 기준 MVP 수직 흐름 (`/v1/mvp/*`)
 - 모든 결과는 저장된 AISStream 원본 관측(`source_mode=live`)과 요청에 명시된 모의 입력(`source=simulation`)에서만 계산한다. 응답의 `assumptions`에 가정 A1–A14가 함께 나온다. 가정은 설계 값이며 공식 기준이 아니다.
