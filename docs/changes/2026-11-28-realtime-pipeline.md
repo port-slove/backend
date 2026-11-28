@@ -16,6 +16,7 @@
 - `docs/api/README.md`: `/v1/ais/positions` 데이터 원천을 Redis로 바꾸고 `/v1/ais/analysis`, `/v1/ais/analysis/history`를 추가했다.
 - `docs/api/openapi.json`: `export_openapi`로 다시 생성했다.
 - `README.md`: Redis와 `popo-ai` 실행 설정, Redis 테스트 조건을 추가했다.
+- `docs/engineering/stack-and-commands.md`: `redis` 의존성, Redis 설정, 백엔드와 popo-ai 테스트 명령을 추가했다.
 
 ## 영향 없음
 - `harness`: 하네스 검사 파일과 CI 워크플로는 변경하지 않았다.

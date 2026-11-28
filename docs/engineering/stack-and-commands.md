@@ -26,3 +26,9 @@ python3 scripts/harness/check_db.py
 - 애플리케이션 의존성은 실제 `requirements.txt`/`pyproject.toml`을 통해 CI 설치한다. 더 복잡한 설치·모노레포 구조라면 CI 설치 단계를 조정하고 명세와 README를 같이 갱신한다.
 
 AISStream 수집은 `requirements.txt`의 websockets가 필요하다. 서버 환경변수 `POPO_AISSTREAM_API_KEY`와 `POPO_AISSTREAM_BBOX`를 모두 설정할 때만 구독을 시도한다. 좌표는 최소위도,최소경도,최대위도,최대경도다. 실제 공급자 연결은 아직 검증하지 않았다.
+
+실시간 파이프라인은 `requirements.txt`의 `redis==5.2.1`(redis-py asyncio)과 Redis 서버가 필요하다. 서버 Redis는 Rocky 8.8 저장소의 5.0.3이며 `127.0.0.1`에만 연결한다. `POPO_REDIS_URL`로 주소를 바꾼다. 판정은 `POPO_AI_URL`(기본 `http://127.0.0.1:8000`)의 popo-ai `/predict`를 호출한다.
+
+테스트 명령:
+- 백엔드: `python -m unittest discover -s tests -p "test_*.py"`. Redis 파이프라인 테스트는 `POPO_TEST_REDIS_URL`(기본 `redis://127.0.0.1:6380/15`)에 연결될 때만 실행된다.
+- popo-ai: `python -m unittest discover -s services/popo-ai/tests -p "test_*.py"`. torch와 numpy가 필요하다.
