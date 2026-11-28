@@ -2,10 +2,9 @@
 
 ## 변경 사항
 - AISStream WebSocket 핸드셰이크 제한 시간을 30초에서 60초로 늘렸다. 서버에서 DNS·TCP·TLS는 약 0.5초인데 AISStream이 업그레이드 응답을 11~29초 뒤에 보내는 것을 확인했다. 30초 제한이 경계여서 재연결이 반복됐다.
-- 연결 단계별 진단 로그를 운영에 유지한다: `handshake ok`, `subscription sent`, `first frame <MessageType>`, `subscribed, first valid position`. 소요 시간과 메시지 종류만 기록하며 메시지 내용과 키는 기록하지 않는다.
+- 연결 단계별 진단 로그를 운영에 유지한다: `handshake ok`, `subscription sent`, `first frame(MessageType 값)`, `subscribed, first valid position`. 소요 시간과 메시지 종류만 기록하며 메시지 내용과 키는 기록하지 않는다.
 
 ## 반영 문서
-- 없음. API, DB, 설정 항목과 명령은 바뀌지 않았다.
 
 ## 영향 없음
 - `other`: 수집기의 내부 연결 제한 시간과 로그만 바뀌었다. 외부 계약, 저장 스키마, 환경 변수는 변하지 않는다.
