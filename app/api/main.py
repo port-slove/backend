@@ -1,6 +1,7 @@
 """Marine observation API. A collection provider has not yet been connected."""
 
 import asyncio
+import json
 import os
 import sqlite3
 from contextlib import asynccontextmanager, suppress
@@ -13,9 +14,13 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from app.ais_simulation import AisSimulationResult, AisStreamPosition, inspect_position
+from app import analytics_worker, state_consumer
+from app.ai_analysis_history import AiAnalysisHistory
+from app.ai_client import DEFAULT_AI_URL, AiClient
 from app.ais_live import PORT_BOXES, AisLiveCollector, LivePosition, parse_box
 from app.api.mvp_routes import register_mvp_routes
 from app.ais_store import AisObservationStore
+from app.realtime import ANALYSIS_KEY, DEFAULT_REDIS_URL, STATE_KEY, make_client, publish, supervise
 from app.ais_analysis_simulation import AisAnalysisInput, AisAnalysisResult, analyze_ais
 from app.ais_track_validation import AisTrackInput, AisTrackResult, validate_ais_track
 from app.alerts_simulation import AlertsInput, AlertsResult, build_alerts
@@ -90,9 +95,35 @@ class LiveAisResponse(BaseModel):
         "connecting",
         "subscribed",
         "disconnected",
+        "storage_unavailable",
+        "redis_unavailable",
     ]
     freshness: Literal["not_assessed"] = "not_assessed"
     positions: list[LivePosition] = Field(default_factory=list)
+
+
+class AnalysisView(BaseModel):
+    """Latest Analytics Worker result for one vessel (Redis · Results real:analysis:{mmsi})."""
+
+    source_mode: Literal["live"] = "live"
+    model: str
+    mmsi: str
+    status: str
+    alert_level: Literal["NORMAL", "WARNING", "CRITICAL"] | None = None
+    reason: str | None = None
+    reason_ko: str | None = None
+    accepted: bool | None = None
+    nll_score: float | None = None
+    pred_next_lat: float | None = None
+    pred_next_lon: float | None = None
+    observed_at: str | None = None
+    computed_at: str
+    latency_ms: float | None = None
+    recommendation_status: Literal["held"] = "held"
+
+
+class LiveAnalysisResponse(BaseModel):
+    analyses: list[AnalysisView] = Field(default_factory=list)
 
 
 DEFAULT_AIS_DB_PATH = "data/ais_observations.sqlite"
@@ -106,10 +137,12 @@ def create_app(
     collector: MarineCollector | None = None
     ais_collector: AisLiveCollector | None = None
     ais_status = "not_configured"
+    redis_client = None
+    ai_client: AiClient | None = None
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        nonlocal collector, ais_collector, ais_status
+        nonlocal collector, ais_collector, ais_status, redis_client, ai_client
         tasks = []
         key = os.environ.get("POPO_KMA_API_KEY", "").strip()
         station = os.environ.get("POPO_KMA_STATION_ID", "").strip()
@@ -145,8 +178,32 @@ def create_app(
                     if ais_port in PORT_BOXES and not os.environ.get("POPO_AISSTREAM_BBOX", "").strip()
                     else "custom"
                 )
-                ais_collector = AisLiveCollector(ais_key, bbox, connect, store=store, port_code=port_code)
-                tasks.append(asyncio.create_task(ais_collector.run()))
+                redis_url = os.environ.get("POPO_REDIS_URL", "").strip() or DEFAULT_REDIS_URL
+                ai_url = os.environ.get("POPO_AI_URL", "").strip() or DEFAULT_AI_URL
+                redis_client = make_client(redis_url)
+                ai_client = AiClient(ai_url)
+                history = AiAnalysisHistory(db_path)
+                ais_collector = AisLiveCollector(
+                    ais_key,
+                    bbox,
+                    connect,
+                    publish=partial(publish, redis_client),
+                    port_code=port_code,
+                )
+                tasks.append(asyncio.create_task(supervise("ais-producer", ais_collector.run)))
+                tasks.append(
+                    asyncio.create_task(
+                        supervise("state-consumer", partial(state_consumer.run, redis_client, store))
+                    )
+                )
+                tasks.append(
+                    asyncio.create_task(
+                        supervise(
+                            "analytics-worker",
+                            partial(analytics_worker.run, redis_client, ai_client, history),
+                        )
+                    )
+                )
         try:
             yield
         finally:
@@ -155,6 +212,10 @@ def create_app(
             for task in tasks:
                 with suppress(asyncio.CancelledError):
                     await task
+            if redis_client is not None:
+                await redis_client.aclose()
+            if ai_client is not None:
+                await ai_client.aclose()
 
     application = FastAPI(title="POPO API", version="0.1.0", lifespan=lifespan)
 
@@ -167,12 +228,67 @@ def create_app(
         clock=clock or (lambda: datetime.now(timezone.utc)),
     )
 
+    async def read_snapshots() -> list[LivePosition]:
+        if redis_client is None:
+            return []
+        positions: list[LivePosition] = []
+        async for key in redis_client.scan_iter(match=STATE_KEY.format(mmsi="*")):
+            h = await redis_client.hgetall(key)
+            if not h:
+                continue
+            positions.append(
+                LivePosition(
+                    received_at=datetime.fromisoformat(h["received_at"]),
+                    observed_at=datetime.fromisoformat(h["observed_at"]) if h.get("observed_at") else None,
+                    position_status=h["position_status"],
+                    reason_codes=[code for code in h.get("reason_codes", "").split(",") if code],
+                    raw=AisStreamPosition.model_validate(json.loads(h["raw"])),
+                )
+            )
+        return positions
+
     @application.get("/v1/ais/positions", response_model=LiveAisResponse)
     async def live_ais_positions() -> LiveAisResponse:
-        return LiveAisResponse(
-            status=ais_collector.status if ais_collector else ais_status,
-            positions=list(ais_collector.records.values()) if ais_collector else [],
-        )
+        if ais_collector is None:
+            return LiveAisResponse(status=ais_status, positions=[])
+        if redis_client is None:
+            return LiveAisResponse(status="redis_unavailable", positions=[])
+        return LiveAisResponse(status=ais_collector.status, positions=await read_snapshots())
+
+    @application.get("/v1/ais/analysis", response_model=LiveAnalysisResponse)
+    async def live_ais_analysis() -> LiveAnalysisResponse:
+        if redis_client is None:
+            return LiveAnalysisResponse(analyses=[])
+        views: list[AnalysisView] = []
+        async for key in redis_client.scan_iter(match=ANALYSIS_KEY.format(mmsi="*")):
+            h = await redis_client.hgetall(key)
+            if not h:
+                continue
+            views.append(
+                AnalysisView(
+                    model=h["model"],
+                    mmsi=key.rsplit(":", 1)[-1],
+                    status=h["status"],
+                    alert_level=h["alert_level"] or None,
+                    reason=h["reason"] or None,
+                    reason_ko=h["reason_ko"] or None,
+                    accepted=None if h["accepted"] == "" else h["accepted"] == "true",
+                    nll_score=float(h["nll_score"]) if h["nll_score"] else None,
+                    pred_next_lat=float(h["pred_next_lat"]) if h["pred_next_lat"] else None,
+                    pred_next_lon=float(h["pred_next_lon"]) if h["pred_next_lon"] else None,
+                    observed_at=h["observed_at"] or None,
+                    computed_at=h["computed_at"],
+                    latency_ms=float(h["latency_ms"]) if h["latency_ms"] else None,
+                )
+            )
+        return LiveAnalysisResponse(analyses=views)
+
+    @application.get("/v1/ais/analysis/history")
+    async def live_ais_analysis_history(mmsi: str, limit: int = 50) -> dict:
+        if not mmsi.isdigit() or not 1 <= limit <= 500:
+            raise HTTPException(status_code=422, detail="invalid mmsi or limit")
+        rows = await asyncio.to_thread(AiAnalysisHistory(resolved_db_path()).recent, mmsi, limit)
+        return {"source_mode": "live", "mmsi": mmsi, "rows": rows}
 
     @application.post("/v1/simulation/recommendation-record", response_model=OperationResult)
     def simulate_recommendation_record(data: RecommendationInput) -> OperationResult:

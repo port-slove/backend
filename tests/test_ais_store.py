@@ -5,9 +5,9 @@ import unittest
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
 
-from app.ais_live import PORT_BOXES, AisLiveCollector, parse_box
+from app.ais_live import PORT_BOXES, parse_box
+from app.ais_simulation import AisStreamPosition, inspect_position
 from app.ais_store import AisObservationStore
 
 
@@ -29,6 +29,19 @@ def _report(mmsi=123456789, lat=37.45, lon=126.6, valid=True):
     }
 
 
+def _store_report(store, port_code, raw, received_at):
+    """Store one raw report the same way the State Consumer does: status comes from inspect_position."""
+    parsed = AisStreamPosition.model_validate(raw)
+    inspected = inspect_position(parsed, received_at)
+    store.insert(
+        port_code=port_code,
+        received_at=received_at,
+        report=parsed,
+        position_status=inspected.position_status,
+        reason_codes=inspected.reason_codes,
+    )
+
+
 class AisObservationStoreTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -44,11 +57,8 @@ class AisObservationStoreTests(unittest.TestCase):
             conn.row_factory = sqlite3.Row
             return [dict(r) for r in conn.execute("SELECT * FROM ais_observations ORDER BY id")]
 
-    def test_collector_persists_raw_observation_in_utc_with_live_mode(self):
-        collector = AisLiveCollector(
-            "fake-key", parse_box(PORT_BOXES["incheon"]), None, store=self.store, port_code="incheon"
-        )
-        collector.ingest(json.dumps(_report()), self.now)
+    def test_raw_observation_is_stored_in_utc_with_live_mode(self):
+        _store_report(self.store, "incheon", _report(), self.now)
         rows = self._rows()
         self.assertEqual(len(rows), 1)
         row = rows[0]
@@ -63,54 +73,26 @@ class AisObservationStoreTests(unittest.TestCase):
         self.assertEqual((row["source"], row["source_mode"]), ("aisstream", "live"))
         self.assertEqual(row["provider_time_utc"], "2026-11-16 01:02:03.000000000 +0000 UTC")
 
-    def test_invalid_and_non_position_frames_are_not_persisted(self):
-        collector = AisLiveCollector(
-            "fake-key", parse_box(PORT_BOXES["incheon"]), None, store=self.store, port_code="incheon"
-        )
-        collector.ingest(json.dumps({"MessageType": "SubscriptionConfirmation"}), self.now)
-        collector.ingest(b"not json", self.now)
-        collector.ingest(json.dumps({"MessageType": "PositionReport", "MetaData": {}}), self.now)
-        self.assertEqual(self.store.count(), 0)
-
     def test_out_of_range_but_schema_valid_position_is_stored_as_invalid(self):
-        collector = AisLiveCollector(
-            "fake-key", parse_box(PORT_BOXES["incheon"]), None, store=self.store, port_code="incheon"
-        )
-        collector.ingest(json.dumps(_report(lat=91.0)), self.now)
+        _store_report(self.store, "incheon", _report(lat=91.0), self.now)
         rows = self._rows()
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["position_status"], "invalid")
-
-    def test_storage_failure_keeps_live_snapshot_and_counts_loss(self):
-        collector = AisLiveCollector(
-            "fake-key", parse_box(PORT_BOXES["incheon"]), None, store=self.store, port_code="incheon"
-        )
-        with patch.object(self.store, "insert", side_effect=sqlite3.OperationalError("disk I/O")):
-            collector.ingest(json.dumps(_report()), self.now)
-        self.assertIn(123456789, collector.records)
-        self.assertEqual(collector.storage_error_count, 1)
-        self.assertEqual(self.store.count(), 0)
 
     def test_naive_received_time_is_rejected_without_writing(self):
         with self.assertRaises(ValueError):
             self.store.insert(
                 port_code="incheon",
                 received_at=datetime(2026, 11, 16),
-                report=_parsed(),
+                report=AisStreamPosition.model_validate(_report()),
                 position_status="unverified",
                 reason_codes=[],
             )
         self.assertEqual(self.store.count(), 0)
 
     def test_count_separates_ports(self):
-        collector_a = AisLiveCollector(
-            "k", parse_box(PORT_BOXES["incheon"]), None, store=self.store, port_code="incheon"
-        )
-        collector_b = AisLiveCollector(
-            "k", parse_box(PORT_BOXES["busan"]), None, store=self.store, port_code="busan"
-        )
-        collector_a.ingest(json.dumps(_report(mmsi=111111111)), self.now)
-        collector_b.ingest(json.dumps(_report(mmsi=222222222, lat=35.1, lon=129.0)), self.now)
+        _store_report(self.store, "incheon", _report(mmsi=111111111), self.now)
+        _store_report(self.store, "busan", _report(mmsi=222222222, lat=35.1, lon=129.0), self.now)
         self.assertEqual(self.store.count("incheon"), 1)
         self.assertEqual(self.store.count("busan"), 1)
         self.assertEqual(self.store.count(), 2)
@@ -119,12 +101,6 @@ class AisObservationStoreTests(unittest.TestCase):
         AisObservationStore(self.db_path)
         AisObservationStore(self.db_path)
         self.assertEqual(self.store.count(), 0)
-
-
-def _parsed():
-    from app.ais_simulation import AisStreamPosition
-
-    return AisStreamPosition.model_validate(_report())
 
 
 class PortPresetTests(unittest.TestCase):

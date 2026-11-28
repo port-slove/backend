@@ -185,6 +185,75 @@
         }
       }
     },
+    "/v1/ais/analysis": {
+      "get": {
+        "summary": "Live Ais Analysis",
+        "operationId": "live_ais_analysis_v1_ais_analysis_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveAnalysisResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ais/analysis/history": {
+      "get": {
+        "summary": "Live Ais Analysis History",
+        "operationId": "live_ais_analysis_history_v1_ais_analysis_history_get",
+        "parameters": [
+          {
+            "name": "mmsi",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mmsi"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Live Ais Analysis History V1 Ais Analysis History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/simulation/recommendation-record": {
       "post": {
         "summary": "Simulate Recommendation Record",
@@ -2024,6 +2093,151 @@
           "inputs"
         ],
         "title": "AlertsResult"
+      },
+      "AnalysisView": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "live",
+            "title": "Source Mode",
+            "default": "live"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "mmsi": {
+            "type": "string",
+            "title": "Mmsi"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "alert_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "NORMAL",
+                  "WARNING",
+                  "CRITICAL"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Level"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reason_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Ko"
+          },
+          "accepted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted"
+          },
+          "nll_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nll Score"
+          },
+          "pred_next_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pred Next Lat"
+          },
+          "pred_next_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pred Next Lon"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "computed_at": {
+            "type": "string",
+            "title": "Computed At"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Recommendation Status",
+            "default": "held"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "mmsi",
+          "status",
+          "computed_at"
+        ],
+        "title": "AnalysisView",
+        "description": "Latest Analytics Worker result for one vessel (Redis · Results real:analysis:{mmsi})."
       },
       "ArrivalOrderInput": {
         "properties": {
@@ -4619,7 +4833,9 @@
               "dependency_missing",
               "connecting",
               "subscribed",
-              "disconnected"
+              "disconnected",
+              "storage_unavailable",
+              "redis_unavailable"
             ],
             "title": "Status"
           },
@@ -4643,6 +4859,19 @@
         ],
         "title": "LiveAisResponse"
       },
+      "LiveAnalysisResponse": {
+        "properties": {
+          "analyses": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisView"
+            },
+            "type": "array",
+            "title": "Analyses"
+          }
+        },
+        "type": "object",
+        "title": "LiveAnalysisResponse"
+      },
       "LivePosition": {
         "properties": {
           "source_mode": {
@@ -4663,7 +4892,15 @@
             "title": "Received At"
           },
           "observed_at": {
-            "type": "null",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Observed At"
           },
           "position_status": {
@@ -4704,7 +4941,8 @@
           "reason_codes",
           "raw"
         ],
-        "title": "LivePosition"
+        "title": "LivePosition",
+        "description": "Read model returned by the API. Built from the Redis snapshot, never from collector memory."
       },
       "MapItem": {
         "properties": {

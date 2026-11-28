@@ -1,0 +1,9 @@
+# CPU-only lightweight production requirements for Rocky Linux 8.10 (vCPU 2 / RAM 4GB)
+# Step 1: Install CPU-only PyTorch first (~200MB instead of 3GB CUDA build):
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch
+# Step 2: Install API dependencies:
+#   pip install -r requirements-serve.txt
+numpy>=1.26
+fastapi>=0.115
+uvicorn>=0.32
+pydantic>=2.7

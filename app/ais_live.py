@@ -1,11 +1,10 @@
-"""AISStream opt-in subscriber with bounded, explicitly unverified live snapshots."""
+"""AISStream opt-in subscriber (Real Producer). Valid messages are published to Redis Streams; nothing is judged here."""
 
 import asyncio
 import json
 import logging
 import secrets
-import sqlite3
-from collections import OrderedDict
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from math import isfinite
 from typing import Literal
@@ -13,6 +12,8 @@ from typing import Literal
 from pydantic import BaseModel, ValidationError
 
 from app.ais_simulation import AisStreamPosition, inspect_position
+from app.mvp_core import parse_provider_time
+from app.realtime import encode_event
 
 URL = "wss://stream.aisstream.io/v0/stream"
 logger = logging.getLogger(__name__)
@@ -26,10 +27,12 @@ PORT_BOXES: dict[str, str] = {
 
 
 class LivePosition(BaseModel):
+    """Read model returned by the API. Built from the Redis snapshot, never from collector memory."""
+
     source_mode: Literal["live"] = "live"
     source: Literal["aisstream"] = "aisstream"
     received_at: datetime
-    observed_at: None = None
+    observed_at: datetime | None = None
     position_status: Literal["invalid", "unverified"]
     reason_codes: list[str]
     recommendation_status: Literal["held"] = "held"
@@ -52,18 +55,35 @@ def parse_box(value: str) -> list[list[float]]:
     return [coords[:2], coords[2:]]
 
 
+Publisher = Callable[[dict[str, str]], Awaitable[None]]
+# Live Korean-waters traffic normally arrives every few seconds. A silent socket is treated as dead and reconnected.
+IDLE_TIMEOUT_SECONDS = 120.0
+
+
+async def _frames_with_idle_timeout(socket, idle_seconds: float):
+    """Yield frames from the socket; raise TimeoutError when nothing arrives for idle_seconds."""
+    iterator = socket.__aiter__()
+    while True:
+        try:
+            frame = await asyncio.wait_for(iterator.__anext__(), timeout=idle_seconds)
+        except StopAsyncIteration:
+            return
+        yield frame
+
+
 class AisLiveCollector:
-    def __init__(self, key: str, box: list[list[float]], connect, store=None, port_code: str | None = None):
+    def __init__(
+        self, key: str, box: list[list[float]], connect, publish: Publisher, port_code: str = "incheon"
+    ):
         self._key = key
         self._box = box
         self._connect = connect
-        self._store = store
+        self._publish = publish
         self._port_code = port_code
         self.status = "connecting"
-        self.storage_error_count = 0
-        self.records: OrderedDict[int, LivePosition] = OrderedDict()
+        self.publish_error_count = 0
 
-    def ingest(self, frame: str | bytes, received_at: datetime) -> None:
+    async def ingest(self, frame: str | bytes, received_at: datetime) -> None:
         try:
             message = json.loads(frame)
             if not isinstance(message, dict):
@@ -73,40 +93,40 @@ class AisLiveCollector:
                 return
             report = AisStreamPosition.model_validate(message)
             inspected = inspect_position(report, received_at)
+            # A valid position already proves the subscription is live, even if the confirmation frame was missed.
+            self.status = "subscribed"
         except (ValueError, ValidationError, UnicodeDecodeError):
             return
-        pos = LivePosition(
+        pos = report.Message.PositionReport
+        observed_at = parse_provider_time(report.MetaData.get("time_utc"))
+        fields = encode_event(
+            mmsi=pos.UserID,
+            port_code=self._port_code,
             received_at=inspected.received_at,
+            observed_at=observed_at,
+            lat=pos.Latitude,
+            lon=pos.Longitude,
+            sog=pos.Sog,
+            cog=pos.Cog,
             position_status=inspected.position_status,
             reason_codes=inspected.reason_codes,
-            raw=report,
+            raw=message,
         )
-        mmsi = report.Message.PositionReport.UserID
-        self.records.pop(mmsi, None)
-        self.records[mmsi] = pos
-        if len(self.records) > 1000:
-            self.records.popitem(last=False)
-        if self._store is not None and self._port_code is not None:
-            try:
-                self._store.insert(
-                    port_code=self._port_code,
-                    received_at=inspected.received_at,
-                    report=report,
-                    position_status=inspected.position_status,
-                    reason_codes=inspected.reason_codes,
-                )
-            except (sqlite3.Error, ValueError):
-                # Keep the live stream running; count the loss so it is visible.
-                self.storage_error_count += 1
-                logger.warning("AIS observation storage failed; observation not persisted")
+        try:
+            await self._publish(fields)
+        except Exception:
+            # Keep the live stream running; count the loss so it is visible in status.
+            self.publish_error_count += 1
+            logger.warning("AIS event publish failed; event not queued")
 
     async def run(self) -> None:
         delay = 1.0
         while True:
             self.status = "connecting"
             try:
+                # The server-side handshake to AISStream measured 2.5s TLS and sometimes exceeded 10s; 30s avoids flapping.
                 async with self._connect(
-                    URL, compression="deflate", open_timeout=10, max_size=1_000_000
+                    URL, compression="deflate", open_timeout=30, max_size=1_000_000
                 ) as socket:
                     await socket.send(
                         json.dumps(
@@ -117,15 +137,15 @@ class AisLiveCollector:
                             }
                         )
                     )
-                    async for frame in socket:
-                        self.ingest(frame, datetime.now(timezone.utc))
+                    async for frame in _frames_with_idle_timeout(socket, IDLE_TIMEOUT_SECONDS):
+                        await self.ingest(frame, datetime.now(timezone.utc))
                         if self.status == "subscribed":
                             delay = 1.0
-            except (OSError, TimeoutError, ValueError):
-                pass
-            except Exception:
-                # Provider exceptions can contain connection details; never log them.
-                pass
+            except (OSError, TimeoutError, ValueError) as exc:
+                # Only the exception type: messages can contain connection details.
+                logger.warning("AISStream session ended with %s; reconnecting", type(exc).__name__)
+            except Exception as exc:
+                logger.warning("AISStream session failed with %s; reconnecting", type(exc).__name__)
             self.status = "disconnected"
             await asyncio.sleep(delay + secrets.randbelow(251) * delay / 1000)
             delay = min(delay * 2, 60.0)

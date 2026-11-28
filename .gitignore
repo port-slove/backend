@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 infra
 .serena
+# 모델 가중치는 저장소에 넣지 않는다(크기·출처 관리). 서버 /home/popo/ai_engine에서 해시로 검증한다.
+services/popo-ai/*.pt
