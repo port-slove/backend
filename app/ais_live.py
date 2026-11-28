@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import secrets
+import time
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from math import isfinite
@@ -53,6 +54,17 @@ def parse_box(value: str) -> list[list[float]]:
     ):
         raise ValueError("invalid AIS bounding box")
     return [coords[:2], coords[2:]]
+
+
+def _frame_kind(frame: str | bytes) -> str:
+    """Message type only, so the log never carries payload content."""
+    try:
+        message = json.loads(frame)
+    except (ValueError, UnicodeDecodeError):
+        return "unparseable"
+    if isinstance(message, dict):
+        return str(message.get("MessageType", "unknown"))
+    return "non-object"
 
 
 Publisher = Callable[[dict[str, str]], Awaitable[None]]
@@ -121,13 +133,20 @@ class AisLiveCollector:
 
     async def run(self) -> None:
         delay = 1.0
+        attempt = 0
         while True:
+            attempt += 1
             self.status = "connecting"
+            started = time.monotonic()
+            first_position_logged = False
             try:
                 # The server-side handshake to AISStream measured 2.5s TLS and sometimes exceeded 10s; 30s avoids flapping.
                 async with self._connect(
                     URL, compression="deflate", open_timeout=30, max_size=1_000_000
                 ) as socket:
+                    logger.warning(
+                        "AISStream attempt %d: handshake ok after %.1fs", attempt, time.monotonic() - started
+                    )
                     await socket.send(
                         json.dumps(
                             {
@@ -137,15 +156,41 @@ class AisLiveCollector:
                             }
                         )
                     )
+                    logger.warning("AISStream attempt %d: subscription sent", attempt)
                     async for frame in _frames_with_idle_timeout(socket, IDLE_TIMEOUT_SECONDS):
+                        if not first_position_logged:
+                            kind = _frame_kind(frame)
+                            logger.warning(
+                                "AISStream attempt %d: first frame %s after %.1fs",
+                                attempt,
+                                kind,
+                                time.monotonic() - started,
+                            )
                         await self.ingest(frame, datetime.now(timezone.utc))
+                        if self.status == "subscribed" and not first_position_logged:
+                            first_position_logged = True
+                            logger.warning(
+                                "AISStream attempt %d: subscribed, first valid position after %.1fs",
+                                attempt,
+                                time.monotonic() - started,
+                            )
                         if self.status == "subscribed":
                             delay = 1.0
             except (OSError, TimeoutError, ValueError) as exc:
                 # Only the exception type: messages can contain connection details.
-                logger.warning("AISStream session ended with %s; reconnecting", type(exc).__name__)
+                logger.warning(
+                    "AISStream attempt %d ended after %.1fs with %s; reconnecting",
+                    attempt,
+                    time.monotonic() - started,
+                    type(exc).__name__,
+                )
             except Exception as exc:
-                logger.warning("AISStream session failed with %s; reconnecting", type(exc).__name__)
+                logger.warning(
+                    "AISStream attempt %d failed after %.1fs with %s; reconnecting",
+                    attempt,
+                    time.monotonic() - started,
+                    type(exc).__name__,
+                )
             self.status = "disconnected"
             await asyncio.sleep(delay + secrets.randbelow(251) * delay / 1000)
             delay = min(delay * 2, 60.0)
