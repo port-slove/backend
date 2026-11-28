@@ -90,3 +90,36 @@ class AiAnalysisHistory:
                 (mmsi, limit),
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def summary(self, since: datetime) -> dict:
+        """Counts by status and latency percentiles for rows computed at or after `since` (UTC)."""
+        start = since.astimezone(timezone.utc).isoformat()
+        with closing(self._connect()) as conn:
+            counts = dict(
+                conn.execute(
+                    "SELECT status, COUNT(*) FROM ai_analysis_history WHERE computed_at_utc >= ? GROUP BY status",
+                    (start,),
+                ).fetchall()
+            )
+            latencies = sorted(
+                row[0]
+                for row in conn.execute(
+                    "SELECT latency_ms FROM ai_analysis_history "
+                    "WHERE computed_at_utc >= ? AND status = 'ok' AND latency_ms IS NOT NULL",
+                    (start,),
+                ).fetchall()
+            )
+            last = conn.execute("SELECT MAX(computed_at_utc) FROM ai_analysis_history").fetchone()[0]
+
+        def pct(p: float) -> float | None:
+            if not latencies:
+                return None
+            return latencies[min(len(latencies) - 1, round(p / 100 * (len(latencies) - 1)))]
+
+        return {
+            "window_start_utc": start,
+            "counts": counts,
+            "ok_latency_ms_p50": pct(50),
+            "ok_latency_ms_p95": pct(95),
+            "last_computed_at_utc": last,
+        }
