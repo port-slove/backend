@@ -72,3 +72,4 @@
 - 모의 경고는 신뢰도 40점 경계, 항적 이상, 미확정 근거 및 입력된 심각도 정렬을 검사한다. 실제 지도와 외부 알림은 검사하지 않는다.
 
 AISStream 연동은 앱 검사 설정의 `ais-live` 테스트에서 대체 소켓으로 구독·수신·상태 표시를 검증한다. 실제 공급자 연결이나 수신 범위를 증명하지 않는다.
+- 배포 워크플로 `deploy-ai.yml`(popo-ai)도 `workflow_dispatch`만 허용한다. 소스 3개(`server.py`, `inference_engine.py`, `requirements-serve.txt`)만 복사하며 모델 파일 해시가 기대값과 다르면 재시작하지 않는다. 모델·가상환경·`data/`는 건드리지 않는다.
