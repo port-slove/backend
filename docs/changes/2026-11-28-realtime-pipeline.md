@@ -8,7 +8,7 @@
 - `popo-ai`가 응답하지 않거나 스키마를 거부하면 `unavailable`/`rejected_input`으로 기록하며 정상으로 바꾸지 않는다. 시각 역전·근접 중복은 `not_judged_*`로 기록한다.
 - 기존 메모리 기반 수집 경로(`records`)와 수집기 안의 SQLite 직접 저장을 제거했다. 원본 관측 저장은 State Consumer가 수행한다.
 - `redis==5.2.1`을 `requirements.txt`에 추가했다. 서버 Redis는 5.0.3이다.
-- AISStream WebSocket 핸드셰이크 제한 시간을 10초에서 60초로 늘렸다. 서버에서 DNS·TCP·TLS는 약 0.5초인데 AISStream이 업그레이드 응답을 11~29초 뒤에 보내는 것을 확인했다(진단 로그의 `handshake ok after 29.2s`). 서버에서 TLS 핸드셰이크가 10초를 넘기는 경우가 확인됐고, 그 때문에 구독이 시작되지 않았다(수동 프로브로 실제 프레임 수신 확인).
+- AISStream WebSocket 핸드셰이크 제한 시간을 10초에서 30초로 늘렸다. 서버에서 TLS 핸드셰이크가 10초를 넘기는 경우가 확인됐고, 그 때문에 구독이 시작되지 않았다(수동 프로브로 실제 프레임 수신 확인).
 - 워커 3개(`ais-producer`, `state-consumer`, `analytics-worker`)를 `supervise`로 감쌌다. 예외가 나면 지수 백오프(1초→최대 30초)로 재시작하며, 로그에는 예외 종류만 남긴다(예외 문구에는 연결 정보가 들어갈 수 있다).
 - AISStream 연결 로그: 세션이 끝나면 예외 종류만 남긴다. 유효한 위치 메시지를 받으면 구독 상태를 `subscribed`로 바꾼다(구독 확인 프레임이 누락돼도 상태가 `connecting`에 머물지 않도록).
 - AISStream 수신에 무응답 제한(120초)을 두었다. 프레임이 120초 동안 없으면 세션을 끊고 재연결한다. 서버 재시작 뒤 TCP는 열려 있는데 데이터가 오지 않는 상태가 관찰돼, 조용한 소켓을 장애로 취급하도록 했다.
@@ -30,6 +30,3 @@
 - `services/popo-ai` 테스트(엔진 6개, HTTP 3개) 통과.
 - `python3 scripts/harness/check_python_quality.py`: Ruff lint, Ruff format, Bandit 통과.
 - 미검증: 서버 Redis(5.0.3)에 대한 파이프라인 통합 실행, 실제 AISStream 연결 후 지연 측정(목표 p95), 부하 테스트(60척 기준 평균 약 12건/초, 피크 약 40건/초 가정).
-
-## 진단 로그 (운영 유지)
-- `AISStream attempt N: handshake ok / subscription sent / first frame <MessageType> / subscribed, first valid position`은 연결 단계별 소요 시간을 남긴다. 메시지 내용과 키는 기록하지 않는다.
