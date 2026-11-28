@@ -39,14 +39,17 @@ dt { color: var(--muted); } dd { margin: 0; word-break: break-all; }
 <script>
 (function () {
   var LABELS = {
-    backend: "백엔드 (popo)", redis: "Redis", popo_ai: "popo-ai 추론",
+    backend: "백엔드 (popo)", redis: "Redis", workers: "Redis 워커 (state / analytics)",
+    popo_ai: "popo-ai 추론 서버", ai_link: "백엔드 ↔ popo-ai 연결",
     ais_subscription: "AISStream 구독", last_event: "최근 수신 이벤트",
     judgment_pipeline: "판정 파이프라인 (15분)"
   };
   var DETAIL_KEYS = {
     ais_subscription: ["status", "publish_errors"],
     last_event: ["age_seconds"],
-    popo_ai: ["tracked_vessels", "accepted_total", "rejected_total"],
+    popo_ai: ["model", "warning_threshold_nll", "round_trip_ms", "tracked_vessels", "accepted_total", "rejected_total"],
+    ai_link: ["counts", "ok_latency_ms_p95", "last_judgment_age_seconds"],
+    workers: ["workers"],
     judgment_pipeline: ["counts", "ok_latency_ms_p50", "ok_latency_ms_p95", "last_computed_at_utc"]
   };
   function esc(s) {

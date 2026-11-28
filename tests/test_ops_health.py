@@ -58,6 +58,83 @@ class RuleTests(unittest.TestCase):
         self.assertIsNone(result["age_seconds"])
 
 
+class LinkAndWorkerRuleTests(unittest.TestCase):
+    def summary(self, counts, last=None):
+        return {
+            "counts": counts,
+            "ok_latency_ms_p50": 10.0,
+            "ok_latency_ms_p95": 20.0,
+            "last_computed_at_utc": last,
+            "window_start_utc": NOW.isoformat(),
+        }
+
+    def test_link_unreachable_is_unavailable(self):
+        probe = {"reachable": False, "reason": "down"}
+        self.assertEqual(
+            ops_health.ai_link_component(probe, self.summary({"ok": 5}), NOW)["state"], "unavailable"
+        )
+
+    def test_link_rules_by_failure_ratio(self):
+        probe = {"reachable": True}
+        last = NOW.isoformat()
+        self.assertEqual(
+            ops_health.ai_link_component(probe, self.summary({"ok": 10}, last), NOW)["state"], "ok"
+        )
+        self.assertEqual(
+            ops_health.ai_link_component(probe, self.summary({"ok": 8, "unavailable": 2}, last), NOW)[
+                "state"
+            ],
+            "degraded",
+        )
+        self.assertEqual(
+            ops_health.ai_link_component(probe, self.summary({"unavailable": 5}, last), NOW)["state"],
+            "unavailable",
+        )
+        self.assertEqual(ops_health.ai_link_component(probe, self.summary({}), NOW)["state"], "degraded")
+
+    def test_link_reports_last_judgment_age(self):
+        probe = {"reachable": True}
+        last = (NOW - timedelta(seconds=30)).isoformat()
+        result = ops_health.ai_link_component(probe, self.summary({"ok": 3}, last), NOW)
+        self.assertEqual(result["last_judgment_age_seconds"], 30.0)
+
+    def test_workers_caught_up_is_ok(self):
+        groups = [
+            {"name": "state-consumer", "pending": 0, "last-delivered-id": "5-0"},
+            {"name": "analytics-worker", "pending": 0, "last-delivered-id": "5-0"},
+        ]
+        result = ops_health.workers_from_groups(groups, "5-0")
+        self.assertEqual(result["state"], "ok")
+
+    def test_workers_pending_or_behind_is_degraded_and_missing_is_unavailable(self):
+        behind = [
+            {"name": "state-consumer", "pending": 0, "last-delivered-id": "4-0"},
+            {"name": "analytics-worker", "pending": 0, "last-delivered-id": "5-0"},
+        ]
+        self.assertEqual(ops_health.workers_from_groups(behind, "5-0")["state"], "degraded")
+        backlog = [
+            {"name": "state-consumer", "pending": 0, "last-delivered-id": "5-0"},
+            {"name": "analytics-worker", "pending": 99, "last-delivered-id": "5-0"},
+        ]
+        self.assertEqual(ops_health.workers_from_groups(backlog, "5-0")["state"], "degraded")
+        missing = [{"name": "state-consumer", "pending": 0, "last-delivered-id": "5-0"}]
+        result = ops_health.workers_from_groups(missing, "5-0")
+        self.assertEqual(result["state"], "unavailable")
+        self.assertEqual(result["workers"]["analytics-worker"]["state"], "unavailable")
+
+    def test_ai_component_includes_model_and_round_trip(self):
+        probe = {
+            "reachable": True,
+            "round_trip_ms": 3.2,
+            "model": "transformer_b200.pt",
+            "warning_threshold_nll": 1.2,
+        }
+        result = ops_health.ai_component(probe)
+        self.assertEqual(
+            (result["state"], result["model"], result["round_trip_ms"]), ("ok", "transformer_b200.pt", 3.2)
+        )
+
+
 class HistorySummaryTests(unittest.TestCase):
     def test_counts_and_p95_within_window(self):
         with tempfile.TemporaryDirectory() as tmp:

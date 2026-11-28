@@ -3,6 +3,7 @@
 ## 변경 사항
 - `GET /v1/ops/health`: 백엔드, Redis, popo-ai, AISStream 구독, 최근 수신 이벤트, 최근 15분 판정 파이프라인 상태를 `ok`/`degraded`/`unavailable`과 사유로 반환한다.
 - `GET /ops`: 같은 데이터를 10초마다 갱신해 보여 주는 HTML 페이지(외부 자산 없음).
+- 백엔드 ↔ popo-ai 연결(`ai_link`), popo-ai 세부 정보(`popo_ai`: 모델, 임계값, 왕복 시간), Redis 워커 상태(`workers`)를 추가했다. 워커는 소비자 그룹의 미확인 메시지 수와 마지막 전달 ID로 판단한다.
 - `AiAnalysisHistory.summary()`: 시간 창 안의 상태별 건수와 `ok` 판정의 지연 p50·p95를 계산한다.
 
 ## 반영 문서
