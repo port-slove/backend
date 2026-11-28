@@ -1,0 +1,58 @@
+name: Deploy popo-ai
+
+# 수동 실행 전용: GitHub Actions 화면에서 "Run workflow"를 눌러야만 배포된다.
+# 모델 가중치(transformer_b200.pt)는 저장소에 없고 서버에 그대로 둔다. 해시가 맞지 않으면 배포하지 않는다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      MODEL_SHA256: 9c8c35837fb168aeb73a8b9b5af3b3ee5895a6fe86a1cc8d698135a6f37ac5ae
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare SSH key and host key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+
+      - name: Copy popo-ai source files (model and venv are not touched)
+        env:
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          rsync -az \
+            -e "ssh -i $HOME/.ssh/deploy_key -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            services/popo-ai/server.py services/popo-ai/inference_engine.py services/popo-ai/requirements-serve.txt \
+            "$DEPLOY_TARGET:/home/popo/ai_engine/"
+
+      - name: Verify model hash, install dependencies, restart and health check
+        env:
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" -o UserKnownHostsFile="$HOME/.ssh/known_hosts" "$DEPLOY_TARGET" \
+            "MODEL_SHA256=$MODEL_SHA256 bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd /home/popo/ai_engine
+          actual=$(sha256sum transformer_b200.pt | cut -d' ' -f1)
+          if [ "$actual" != "$MODEL_SHA256" ]; then
+            echo "model hash mismatch; refusing to restart popo-ai" >&2
+            exit 1
+          fi
+          chown popo:popo server.py inference_engine.py requirements-serve.txt
+          su -s /bin/bash popo -c "cd /home/popo/ai_engine && .venv/bin/pip install -q -r requirements-serve.txt"
+          systemctl restart popo-ai
+          sleep 8
+          curl -fsS -m 10 http://127.0.0.1:8000/health
+          echo
+          echo "health check OK"
+          REMOTE
