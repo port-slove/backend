@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Callable, Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from app.ais_simulation import AisSimulationResult, AisStreamPosition, inspect_position
@@ -20,6 +21,8 @@ from app.ai_client import DEFAULT_AI_URL, AiClient
 from app.ais_live import PORT_BOXES, AisLiveCollector, LivePosition, parse_box
 from app.api.mvp_routes import register_mvp_routes
 from app.ais_store import AisObservationStore
+from app import ops_health
+from app.ops_page import OPS_PAGE
 from app.realtime import ANALYSIS_KEY, DEFAULT_REDIS_URL, STATE_KEY, make_client, publish, supervise
 from app.ais_analysis_simulation import AisAnalysisInput, AisAnalysisResult, analyze_ais
 from app.ais_track_validation import AisTrackInput, AisTrackResult, validate_ais_track
@@ -289,6 +292,33 @@ def create_app(
             raise HTTPException(status_code=422, detail="invalid mmsi or limit")
         rows = await asyncio.to_thread(AiAnalysisHistory(resolved_db_path()).recent, mmsi, limit)
         return {"source_mode": "live", "mmsi": mmsi, "rows": rows}
+
+    started_at = datetime.now(timezone.utc)
+
+    @application.get("/v1/ops/health")
+    async def ops_health_summary() -> dict:
+        now = datetime.now(timezone.utc)
+        history_summary = None
+        try:
+            history_summary = await asyncio.to_thread(
+                AiAnalysisHistory(resolved_db_path()).summary, now - ops_health.WINDOW
+            )
+        except sqlite3.Error:
+            history_summary = None
+        ai_url = os.environ.get("POPO_AI_URL", "").strip() or DEFAULT_AI_URL
+        return await ops_health.collect(
+            now=now,
+            backend_started=started_at,
+            redis_client=redis_client,
+            ai_base_url=ai_url,
+            ais_status=ais_collector.status if ais_collector else ais_status,
+            publish_errors=ais_collector.publish_error_count if ais_collector else None,
+            history_summary=history_summary,
+        )
+
+    @application.get("/ops", response_class=HTMLResponse)
+    def ops_page() -> str:
+        return OPS_PAGE
 
     @application.post("/v1/simulation/recommendation-record", response_model=OperationResult)
     def simulate_recommendation_record(data: RecommendationInput) -> OperationResult:

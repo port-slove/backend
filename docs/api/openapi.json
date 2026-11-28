@@ -254,6 +254,44 @@
         }
       }
     },
+    "/v1/ops/health": {
+      "get": {
+        "summary": "Ops Health Summary",
+        "operationId": "ops_health_summary_v1_ops_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Ops Health Summary V1 Ops Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ops": {
+      "get": {
+        "summary": "Ops Page",
+        "operationId": "ops_page_ops_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/simulation/recommendation-record": {
       "post": {
         "summary": "Simulate Recommendation Record",

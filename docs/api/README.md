@@ -67,3 +67,7 @@
   - `status`: `advised`(권고속도 제시), `held`(신뢰도 경고 또는 최신 위치 무효), `infeasible`(목표 과거 또는 최대 속도 초과), `review`(최소 속도 미만이면 묘박 대기 검토), `eta_unavailable`(정지), `spec_missing`(제원 누락), `berth_unavailable`(선석 입력 없음), `no_observation`(관측 없음).
   - 응답의 `berth_timeline[].source`는 항상 `simulation`이다. 이 API는 권고를 전송하거나 선석을 배정하지 않는다.
 - 연료는 `기준 연료 × (속도/기준 속도)³`로 가정했고, 묘박 대기 연료는 반영하지 않는다. CO₂는 3.114 tCO₂/t 환산 가정을 쓴다.
+
+`GET /v1/ops/health`는 운영 상태 요약을 반환한다. 구성 요소는 백엔드, Redis, `workers`(State Consumer와 Analytics Worker의 소비자 그룹이 붙어 있고 미확인 메시지가 50개 이하인지), `popo_ai`(모델 이름, 임계값, 왕복 시간), `ai_link`(백엔드에서 popo-ai에 닿는지와 최근 15분 판정 실패 비율, 마지막 성공 판정 이후 경과 시간), AISStream 구독, 최근 수신 이벤트(120초 초과면 주의), 최근 15분 판정 파이프라인이다. `ai_link`는 실패 비율이 10%를 넘으면 주의, 성공 판정이 0건이면 장애다. 각 구성 요소는 `ok`, `degraded`, `unavailable` 중 하나와 사유를 가진다. 전체 상태는 가장 나쁜 구성 요소를 따른다. 키, 메시지 내용은 포함하지 않는다.
+
+`GET /ops`는 같은 데이터를 10초마다 갱신해 보여 주는 HTML 페이지다. 외부 자산을 쓰지 않는다. 백엔드는 `127.0.0.1`에만 열려 있으므로 서버에서 SSH 터널로 접근한다(예: `ssh -L 3000:127.0.0.1:3000 root@<서버>` 후 `http://127.0.0.1:3000/ops`).
