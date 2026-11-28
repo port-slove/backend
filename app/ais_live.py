@@ -80,6 +80,8 @@ class AisLiveCollector:
                 return
             report = AisStreamPosition.model_validate(message)
             inspected = inspect_position(report, received_at)
+            # A valid position already proves the subscription is live, even if the confirmation frame was missed.
+            self.status = "subscribed"
         except (ValueError, ValidationError, UnicodeDecodeError):
             return
         pos = report.Message.PositionReport
@@ -126,11 +128,11 @@ class AisLiveCollector:
                         await self.ingest(frame, datetime.now(timezone.utc))
                         if self.status == "subscribed":
                             delay = 1.0
-            except (OSError, TimeoutError, ValueError):
-                pass
-            except Exception:
-                # Provider exceptions can contain connection details; never log them.
-                pass
+            except (OSError, TimeoutError, ValueError) as exc:
+                # Only the exception type: messages can contain connection details.
+                logger.warning("AISStream session ended with %s; reconnecting", type(exc).__name__)
+            except Exception as exc:
+                logger.warning("AISStream session failed with %s; reconnecting", type(exc).__name__)
             self.status = "disconnected"
             await asyncio.sleep(delay + secrets.randbelow(251) * delay / 1000)
             delay = min(delay * 2, 60.0)

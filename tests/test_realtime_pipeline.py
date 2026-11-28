@@ -110,6 +110,11 @@ class CollectorProducerTests(unittest.IsolatedAsyncioTestCase):
         await self.collector.ingest(json.dumps(report()), NOW)
         self.assertEqual(self.collector.publish_error_count, 1)
 
+    async def test_valid_position_marks_subscription_live_without_confirmation(self):
+        self.assertEqual(self.collector.status, "connecting")
+        await self.collector.ingest(json.dumps(report()), NOW)
+        self.assertEqual(self.collector.status, "subscribed")
+
     def test_invalid_bounding_boxes_rejected(self):
         for box in ("nan,1,2,3", "1,2,1,3", "1,2,3", "1,2,3,181"):
             with self.assertRaises(ValueError):

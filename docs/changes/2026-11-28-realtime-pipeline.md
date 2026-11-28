@@ -10,6 +10,7 @@
 - `redis==5.2.1`을 `requirements.txt`에 추가했다. 서버 Redis는 5.0.3이다.
 - AISStream WebSocket 핸드셰이크 제한 시간을 10초에서 30초로 늘렸다. 서버에서 TLS 핸드셰이크가 10초를 넘기는 경우가 확인됐고, 그 때문에 구독이 시작되지 않았다(수동 프로브로 실제 프레임 수신 확인).
 - 워커 3개(`ais-producer`, `state-consumer`, `analytics-worker`)를 `supervise`로 감쌌다. 예외가 나면 지수 백오프(1초→최대 30초)로 재시작하며, 로그에는 예외 종류만 남긴다(예외 문구에는 연결 정보가 들어갈 수 있다).
+- AISStream 연결 로그: 세션이 끝나면 예외 종류만 남긴다. 유효한 위치 메시지를 받으면 구독 상태를 `subscribed`로 바꾼다(구독 확인 프레임이 누락돼도 상태가 `connecting`에 머물지 않도록).
 - `popo-ai` 소스를 `services/popo-ai/`로 옮겨 저장소에서 관리한다. 모델 파일은 제외한다(`.gitignore`).
 
 ## 반영 문서
