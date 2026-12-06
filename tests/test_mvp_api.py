@@ -71,6 +71,13 @@ class MvpApiTests(unittest.TestCase):
         with closing(sqlite3.connect(self.db)) as conn:
             return conn.execute("SELECT COUNT(*) FROM ais_observations").fetchone()[0]
 
+    def test_recent_observations_limit_each_vessel_and_break_time_ties_by_id(self):
+        self._insert(report(111111111, 10, 37.7, 126.60, 12.0), 10, 111111111)
+        rows = self.store.recent_observations("incheon", 1)
+        self.assertEqual([row.mmsi for row in rows], [111111111, 222222222])
+        self.assertEqual(rows[0].latitude, 37.7)
+        self.assertEqual(self.store.recent_observations("busan", 1), [])
+
     def test_vessels_view_reports_reliability_and_live_mode(self):
         body = self.client.get("/v1/mvp/vessels", params={"port": "incheon"}).json()
         by_mmsi = {v["mmsi"]: v for v in body["vessels"]}

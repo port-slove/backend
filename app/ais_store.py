@@ -103,18 +103,25 @@ class AisObservationStore:
                 ).fetchone()
         return int(row[0])
 
-    def observations(self, port_code: str) -> list[Observation]:
-        """All stored observations for a port, grouped by MMSI and ordered by arrival."""
+    def recent_observations(self, port_code: str, limit_per_vessel: int) -> list[Observation]:
+        """Read only the newest observations per vessel, then return them in arrival order."""
         with closing(self._connect()) as conn:
             rows = conn.execute(
                 """
                 SELECT id, mmsi, received_at_utc, provider_time_utc, latitude, longitude,
                        sog_kn, cog_deg, provider_valid, position_status, reason_codes
                 FROM ais_observations
-                WHERE port_code = ?
+                WHERE id IN (
+                    SELECT id FROM (
+                        SELECT id, ROW_NUMBER() OVER (
+                            PARTITION BY mmsi ORDER BY received_at_utc DESC, id DESC
+                        ) AS position
+                        FROM ais_observations WHERE port_code = ?
+                    ) WHERE position <= ?
+                )
                 ORDER BY mmsi, received_at_utc, id
                 """,
-                (port_code,),
+                (port_code, limit_per_vessel),
             ).fetchall()
         out = []
         for r in rows:

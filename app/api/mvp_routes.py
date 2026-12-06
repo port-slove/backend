@@ -92,12 +92,11 @@ def _map_state(evaluation: dict, latest: Observation) -> str:
 
 def _snapshot(store: AisObservationStore, port: str, now: datetime) -> list[dict]:
     grouped: dict[int, list[Observation]] = defaultdict(list)
-    for obs in store.observations(port):
+    for obs in store.recent_observations(port, WINDOW_PER_VESSEL):
         grouped[obs.mmsi].append(obs)
     ref_lat, ref_lon = PORT_REFERENCE[port]
     rows = []
-    for mmsi, obs_list in sorted(grouped.items()):
-        window = obs_list[-WINDOW_PER_VESSEL:]
+    for mmsi, window in sorted(grouped.items()):
         latest = window[-1]
         evaluation = evaluate_track(window)
         distance = haversine_nm(latest.latitude, latest.longitude, ref_lat, ref_lon)
