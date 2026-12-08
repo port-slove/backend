@@ -250,16 +250,13 @@ class UserStore:
     ) -> UserRecord | None:
         """Ensure at least one admin account exists; no-op if any admin is already present."""
         with closing(self._connect()) as conn:
-            existing_admin = conn.execute(
-                "SELECT id FROM users WHERE role = 'admin' LIMIT 1"
-            ).fetchone()
+            existing_admin = conn.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1").fetchone()
         if existing_admin is not None:
             return None
 
         resolved_email = (
-            (email or os.environ.get("POPO_ADMIN_EMAIL", "")).strip().lower()
-            or DEFAULT_ADMIN_EMAIL
-        )
+            email or os.environ.get("POPO_ADMIN_EMAIL", "")
+        ).strip().lower() or DEFAULT_ADMIN_EMAIL
         resolved_password = (
             password or os.environ.get("POPO_ADMIN_PASSWORD", "").strip() or DEFAULT_ADMIN_PASSWORD
         )
