@@ -19,7 +19,9 @@ from app import analytics_worker, state_consumer
 from app.ai_analysis_history import AiAnalysisHistory
 from app.ai_client import DEFAULT_AI_URL, AiClient
 from app.ais_live import PORT_BOXES, AisLiveCollector, LivePosition, parse_box
+from app.api.auth_routes import register_auth_routes
 from app.api.mvp_routes import register_mvp_routes
+from app.api.ops_routes import register_ops_routes
 from app.ais_store import AisObservationStore
 from app import ops_health
 from app.ops_page import OPS_PAGE
@@ -136,6 +138,7 @@ def create_app(
     get_latest: Callable[[], CollectionResult | None] | None = None,
     clock: Callable[[], datetime] | None = None,
     ais_db_path: str | None = None,
+    auth_secret: str | None = None,
 ) -> FastAPI:
     collector: MarineCollector | None = None
     ais_collector: AisLiveCollector | None = None
@@ -225,10 +228,23 @@ def create_app(
     def resolved_db_path() -> str:
         return ais_db_path or os.environ.get("POPO_AISSTREAM_DB_PATH", "").strip() or DEFAULT_AIS_DB_PATH
 
+    resolved_clock = clock or (lambda: datetime.now(timezone.utc))
+    register_auth_routes(
+        application,
+        db_path=resolved_db_path,
+        clock=resolved_clock,
+        auth_secret=auth_secret,
+    )
+    register_ops_routes(
+        application,
+        db_path=resolved_db_path,
+        clock=resolved_clock,
+        auth_secret=auth_secret,
+    )
     register_mvp_routes(
         application,
         db_path=resolved_db_path,
-        clock=clock or (lambda: datetime.now(timezone.utc)),
+        clock=resolved_clock,
     )
 
     async def read_snapshots() -> list[LivePosition]:
