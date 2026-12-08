@@ -55,3 +55,17 @@ Table ai_analysis_history {
     (mmsi, computed_at_utc) [name: 'ix_ai_analysis_history_mmsi_time']
   }
 }
+
+Table users {
+  id integer [pk, increment]
+  email text [not null, unique]
+  password_hash text [not null, note: 'scrypt$<salt_hex>$<hash_hex>']
+  name text [not null]
+  role text [not null, note: 'admin | captain']
+  vessel_mmsi integer [note: '선장 계정일 때 선택적으로 연결되는 선박 MMSI']
+  created_at_utc text [not null, note: 'ISO 8601 UTC']
+
+  indexes {
+    email [name: 'ix_users_email']
+  }
+}

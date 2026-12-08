@@ -50,3 +50,4 @@
 - 2026-11-16: `ais_observations` 최초 생성.
 - 2026-11-16: `mvp_recommendation_runs` 추가.
 - 2026-11-28: `ai_analysis_history` 추가. Redis 키 구조 정의(Streams, state, analysis). 기존 `ais_observations`는 State Consumer가 채운다.
+- 2026-12-08: `users` 추가 (`app/auth.py`). 회원가입/로그인/역할(`admin` | `captain`) 인증 저장용.
