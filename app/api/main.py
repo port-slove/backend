@@ -20,6 +20,7 @@ from app.ai_analysis_history import AiAnalysisHistory
 from app.ai_client import DEFAULT_AI_URL, AiClient
 from app.ais_live import PORT_BOXES, AisLiveCollector, LivePosition, parse_box
 from app.api.auth_routes import register_auth_routes
+from app.api.llm_routes import register_llm_routes
 from app.api.mvp_routes import register_mvp_routes
 from app.api.ops_routes import register_ops_routes
 from app.ais_store import AisObservationStore
@@ -240,6 +241,11 @@ def create_app(
         db_path=resolved_db_path,
         clock=resolved_clock,
         auth_secret=auth_secret,
+    )
+    register_llm_routes(
+        application,
+        db_path=resolved_db_path,
+        clock=resolved_clock,
     )
     register_mvp_routes(
         application,
