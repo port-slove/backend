@@ -125,6 +125,14 @@ class AuthApiTests(unittest.TestCase):
         self.assertIn(DEFAULT_ADMIN_EMAIL, emails)
         self.assertIn("mate@port.kr", emails)
 
+        # Admin approves captain vessel binding
+        bound = self.client.patch(
+            f"/v1/auth/users/{captain_id}/role",
+            json={"role": "captain", "vessel_mmsi": 440111222},
+        )
+        self.assertEqual(bound.status_code, 200)
+        self.assertEqual(bound.json()["vessel_mmsi"], 440111222)
+
         # Admin promotes captain -> admin
         promoted = self.client.patch(
             f"/v1/auth/users/{captain_id}/role",
@@ -133,6 +141,15 @@ class AuthApiTests(unittest.TestCase):
         self.assertEqual(promoted.status_code, 200)
         self.assertEqual(promoted.json()["role"], "admin")
         self.assertIsNone(promoted.json()["vessel_mmsi"])
+
+        # Switching admin back to captain restores their bound MMSI
+        restored = self.client.patch(
+            f"/v1/auth/users/{captain_id}/role",
+            json={"role": "captain"},
+        )
+        self.assertEqual(restored.status_code, 200)
+        self.assertEqual(restored.json()["role"], "captain")
+        self.assertEqual(restored.json()["vessel_mmsi"], 440111222)
 
         # Admin cannot demote themselves
         self_demote = self.client.patch(

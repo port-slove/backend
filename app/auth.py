@@ -209,7 +209,8 @@ class UserStore:
                     """,
                     (normalized_email, password_hash, name.strip(), role, vessel_mmsi, created_iso),
                 )
-                row = conn.execute("SELECT * FROM users WHERE id = ?", (cursor.lastrowid,)).fetchone()
+                user_id = cursor.lastrowid
+                row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         except sqlite3.IntegrityError as exc:
             raise DuplicateEmailError(normalized_email) from exc
         assert row is not None
@@ -238,19 +239,36 @@ class UserStore:
         role: Role,
         vessel_mmsi: int | None = None,
     ) -> UserRecord | None:
-        resolved_mmsi = vessel_mmsi if role == "captain" else None
         with closing(self._connect()) as conn, conn:
-            cursor = conn.execute(
-                "UPDATE users SET role = ?, vessel_mmsi = ? WHERE id = ?",
-                (role, resolved_mmsi, user_id),
-            )
-            if cursor.rowcount == 0:
+            existing = conn.execute("SELECT vessel_mmsi FROM users WHERE id = ?", (user_id,)).fetchone()
+            if existing is None:
                 return None
-            conn.execute("DELETE FROM captain_vessel_bindings WHERE user_id = ?", (user_id,))
-            if resolved_mmsi is not None:
+
+            if role == "captain":
+                resolved_mmsi = vessel_mmsi
+                if resolved_mmsi is None:
+                    resolved_mmsi = (
+                        int(existing["vessel_mmsi"]) if existing["vessel_mmsi"] is not None else None
+                    )
+                if resolved_mmsi is None:
+                    binding = conn.execute(
+                        "SELECT mmsi FROM captain_vessel_bindings WHERE user_id = ?", (user_id,)
+                    ).fetchone()
+                    if binding is not None:
+                        resolved_mmsi = int(binding["mmsi"])
                 conn.execute(
-                    "INSERT INTO captain_vessel_bindings (user_id, mmsi) VALUES (?, ?)",
-                    (user_id, resolved_mmsi),
+                    "UPDATE users SET role = ?, vessel_mmsi = ? WHERE id = ?",
+                    (role, resolved_mmsi, user_id),
+                )
+                if resolved_mmsi is not None:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO captain_vessel_bindings (user_id, mmsi) VALUES (?, ?)",
+                        (user_id, resolved_mmsi),
+                    )
+            else:
+                conn.execute(
+                    "UPDATE users SET role = ?, vessel_mmsi = NULL WHERE id = ?",
+                    (role, user_id),
                 )
             row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         return self._to_record(row) if row is not None else None

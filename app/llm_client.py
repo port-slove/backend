@@ -70,23 +70,24 @@ class LlmGatewayClient:
             ],
         }
 
-        try:
-            with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
-                response = client.post(url, headers=headers, json=payload)
-                response.raise_for_status()
-                data = response.json()
-            choices = data.get("choices") or []
-            if choices:
-                message = choices[0].get("message") or {}
-                content = str(message.get("content") or "").strip()
-                if content:
-                    return LlmCompletionResult(
-                        content=content,
-                        source_mode="live",
-                        model=str(data.get("model") or self.model),
-                    )
-        except Exception:
-            pass
+        for _attempt in range(2):
+            try:
+                with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
+                    response = client.post(url, headers=headers, json=payload)
+                    response.raise_for_status()
+                    data = response.json()
+                choices = data.get("choices") or []
+                if choices:
+                    message = choices[0].get("message") or {}
+                    content = str(message.get("content") or "").strip()
+                    if content:
+                        return LlmCompletionResult(
+                            content=content,
+                            source_mode="live",
+                            model=str(data.get("model") or self.model),
+                        )
+            except Exception:
+                continue
 
         return LlmCompletionResult(
             content=fallback_text,
