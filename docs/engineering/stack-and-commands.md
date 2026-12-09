@@ -32,3 +32,5 @@ AISStream 수집은 `requirements.txt`의 websockets가 필요하다. 서버 환
 테스트 명령:
 - 백엔드: `python -m unittest discover -s tests -p "test_*.py"`. Redis 파이프라인 테스트는 `POPO_TEST_REDIS_URL`(기본 `redis://127.0.0.1:6380/15`)에 연결될 때만 실행된다.
 - popo-ai: `python -m unittest discover -s services/popo-ai/tests -p "test_*.py"`. torch와 numpy가 필요하다.
+
+프론트 서버가 127.0.0.1:3001, 백엔드가 127.0.0.1:3000에서 실행되는 기존 Nginx 서버는 `scripts/deploy/frontend-nginx.sh`를 root로 실행해 연결할 수 있다. 스크립트는 기존 `/etc/nginx/conf.d/popo.conf`가 예상한 단일 `location /`을 포함할 때만 변경하고, 실패하면 백업을 복원한다. 실제 서버 적용과 접속 검증은 사용자 실행 결과를 확인해야 한다.

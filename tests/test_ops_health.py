@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+import httpx
 from fastapi.testclient import TestClient
 
 from app import ops_health
@@ -163,6 +164,11 @@ class HistorySummaryTests(unittest.TestCase):
 
 
 class OpsRouteTests(unittest.TestCase):
+    def test_ping_identifies_backend(self):
+        response = TestClient(create_app()).get("/v1/ops/ping")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"service": "popo-backend"})
+
     def test_summary_reports_unconfigured_pipeline_without_secrets(self):
         env = {
             "POPO_AISSTREAM_API_KEY": "",
@@ -184,8 +190,19 @@ class OpsRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response.headers["content-type"])
         self.assertIn("/v1/ops/health", response.text)
+        self.assertIn("/api/v1/ops/ping", response.text)
         self.assertNotIn("http://", response.text)
         self.assertNotIn("https://", response.text)
+
+
+class AiProbeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_ai_probe_rejects_unexpected_success_bodies(self):
+        for body, reachable in [("<html>ok</html>", False), ("[]", False), ('{"model":"m"}', True)]:
+            transport = httpx.MockTransport(lambda _: httpx.Response(200, text=body))
+            client = httpx.AsyncClient(base_url="http://ai.test", transport=transport)
+            with patch("app.ops_health.httpx.AsyncClient", return_value=client):
+                result = await ops_health.ai_probe("http://ai.test")
+            self.assertEqual(result["reachable"], reachable)
 
 
 if __name__ == "__main__":

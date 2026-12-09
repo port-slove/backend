@@ -667,6 +667,29 @@
         }
       }
     },
+    "/v1/ops/ping": {
+      "get": {
+        "summary": "Ops Ping",
+        "operationId": "ops_ping_v1_ops_ping_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string",
+                    "const": "popo-backend"
+                  },
+                  "type": "object",
+                  "title": "Response Ops Ping V1 Ops Ping Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/simulation/recommendation-record": {
       "post": {
         "summary": "Simulate Recommendation Record",

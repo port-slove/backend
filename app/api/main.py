@@ -336,6 +336,10 @@ def create_app(
     def ops_page() -> str:
         return OPS_PAGE
 
+    @application.get("/v1/ops/ping")
+    def ops_ping() -> dict[str, Literal["popo-backend"]]:
+        return {"service": "popo-backend"}
+
     @application.post("/v1/simulation/recommendation-record", response_model=OperationResult)
     def simulate_recommendation_record(data: RecommendationInput) -> OperationResult:
         try:
