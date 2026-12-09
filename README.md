@@ -107,3 +107,5 @@ python3 scripts/harness/check_db.py               # DB 코드 존재 시 테스�
 JIT 비교 대상 전체를 페이지로 조회하는 백엔드 API는 [JIT 권고 비교 페이지](docs/api/README.md#jit-권고-비교-페이지)를 참조한다.
 
 관리자 권고 전송과 선장 응답의 인증·MMSI 승인·실제 AIS 검증 요구사항은 [운영 권고 API](docs/api/README.md#관리자-권고-전송과-선장-응답)를 참조한다.
+
+기본 비밀번호로 잠긴 시드 관리자는 [운영자 부트스트랩](docs/engineering/stack-and-commands.md#시드-관리자-복구)으로 복구한다.

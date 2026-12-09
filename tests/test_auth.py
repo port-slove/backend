@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 from app.api.auth_routes import AUTH_COOKIE_NAME
 from app.api.main import create_app
 from app.auth import DEFAULT_ADMIN_EMAIL, DEFAULT_TOKEN_TTL_SECONDS
+from app.auth import DEFAULT_ADMIN_PASSWORD, UserStore
+from app.bootstrap_admin import bootstrap
 
 UTC = timezone.utc
 
@@ -68,6 +70,20 @@ class AuthApiTests(unittest.TestCase):
         second = self.client.post("/v1/auth/signup", json=payload)
         self.assertEqual(second.status_code, 409)
         self.assertEqual(second.json()["code"], "EMAIL_ALREADY_EXISTS")
+
+    def test_seed_bootstrap_unlocks_admin_once(self):
+        store = UserStore(self.db)
+        admin = store.ensure_default_admin(password=DEFAULT_ADMIN_PASSWORD)
+        bootstrap(self.db, admin.email, self.admin_password)
+        with self.assertRaises(ValueError):
+            bootstrap(self.db, admin.email, "different-password")
+        def login(password):
+            return self.client.post("/v1/auth/login", json={"email": admin.email, "password": password})
+
+        self.assertEqual(login(DEFAULT_ADMIN_PASSWORD).status_code, 401)
+        self.assertEqual(login(self.admin_password).status_code, 200)
+        result = self.client.patch(f"/v1/auth/users/{admin.id}/role", json={"role": "admin"})
+        self.assertEqual(result.status_code, 200)
 
     def test_default_admin_login_and_role_management(self):
         # Sign up a captain
