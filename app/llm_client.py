@@ -28,7 +28,7 @@ class LlmGatewayClient:
         api_key: str | None = None,
         model: str | None = None,
         transport: httpx.BaseTransport | None = None,
-        timeout_seconds: float = 20.0,
+        timeout_seconds: float = 6.0,
     ):
         self.base_url = (
             base_url or os.environ.get("POPO_LLM_BASE_URL", "").strip() or DEFAULT_LLM_BASE_URL
