@@ -88,3 +88,7 @@
 - `POST /v1/ops/captain/recommendations/{dispatch_id}/respond`는 연결된 선박의 `pending` 권고에 `accept`, `adjust`, `reject` 중 하나를 기록한다. 다른 선박 또는 존재하지 않는 권고는 `404`, 이미 응답한 권고는 `409`다. 관리자 전용 `GET /v1/ops/recommendations/history`는 새 승인 기록과 선장 응답만 집계한다.
 - 운영 권고 API에는 `POPO_AUTH_SECRET`과 기본 비밀번호가 아닌 관리자 계정이 필요하다. 새 계정이나 기존 선장의 MMSI는 관리자 `PATCH /v1/auth/users/{user_id}/role`에서 `role: "captain"` 및 MMSI를 지정해 승인한다. 회원가입의 MMSI는 자체 신고값이다.
 - 현재 AIS 수집기는 위치를 `unverified`로 저장한다. 따라서 검증된 실제 관측이 공급되기 전에는 승인 요청이 `409 VERIFIED_POSITION_REQUIRED`로 보류된다. 기존 JIT 비교 페이지의 결과는 `simulation`이다. 프론트는 운영 전송 조건을 충족한 상태에서만 새 POST를 호출해야 한다.
+
+### 기존 입항 최적화·선장 화면의 시연 선박
+
+`POPO_JIT_DEMO_DB`로 별도 시연 DB를 설정하고 5척을 준비한 경우, 기존 관리자의 `GET /v1/demo/jit` 및 `POST /v1/demo/jit/{mmsi}/approve`로 모의 권고를 조회·승인한다. 기존 `/login`을 사용하는 지정된 테스트 선장만 `GET /v1/demo/captain`과 `POST /v1/demo/captain/respond`로 본인 선박의 승인된 모의 권고를 조회·응답한다. 실제 AIS 관측, 운영 승인 이력, 실제 선박 전송에는 반영하지 않는다.

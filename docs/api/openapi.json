@@ -206,6 +206,131 @@
         }
       }
     },
+    "/v1/demo/jit": {
+      "get": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Demo Jit",
+        "operationId": "demo_jit_v1_demo_jit_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/demo/jit/{mmsi}/approve": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Approve",
+        "operationId": "approve_v1_demo_jit__mmsi__approve_post",
+        "parameters": [
+          {
+            "name": "mmsi",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Mmsi"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/demo/captain": {
+      "get": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Captain",
+        "operationId": "captain_v1_demo_captain_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoCaptain"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/demo/captain/respond": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Respond",
+        "operationId": "respond_v1_demo_captain_respond_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoResponse"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/ops/berth-timeline": {
       "get": {
         "tags": [
@@ -4613,6 +4738,103 @@
           "points"
         ],
         "title": "Deduction"
+      },
+      "DemoCaptain": {
+        "properties": {
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemoItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "item"
+        ],
+        "title": "DemoCaptain"
+      },
+      "DemoItem": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "mmsi": {
+            "type": "integer",
+            "title": "Mmsi"
+          },
+          "vessel_name": {
+            "type": "string",
+            "title": "Vessel Name"
+          },
+          "sog_kn": {
+            "type": "number",
+            "title": "Sog Kn"
+          },
+          "jit": {
+            "$ref": "#/components/schemas/JitResult"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "pending",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mmsi",
+          "vessel_name",
+          "sog_kn",
+          "jit",
+          "status"
+        ],
+        "title": "DemoItem"
+      },
+      "DemoList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DemoItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "DemoList"
+      },
+      "DemoResponse": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Action"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "DemoResponse"
       },
       "DispatchReceipt": {
         "properties": {

@@ -38,3 +38,7 @@ AISStream 수집은 `requirements.txt`의 websockets가 필요하다. 서버 환
 ## 시드 관리자 복구
 
 관리자가 이미 생성된 DB에서는 `POPO_ADMIN_PASSWORD` 변경만으로 해시가 갱신되지 않는다. 서비스를 중지하고 백업한 뒤, 백엔드 작업 디렉터리에서 서비스와 같은 `POPO_AISSTREAM_DB_PATH`, `POPO_ADMIN_EMAIL` 설정으로 `.venv/bin/python -m app.bootstrap_admin`을 실행한다. 프롬프트에 새 비밀번호(12~128자)를 입력한다. 지정한 기존 관리자만, 기본 비밀번호인 경우에만 변경한다. 기존 JWT가 권한을 얻지 않도록 **서비스를 다시 시작하기 전에** `POPO_AUTH_SECRET`도 새 난수로 교체한다. 모든 사용자가 다시 로그인해야 한다. 비밀번호는 HTTPS 또는 SSH 터널에서만 사용한다.
+
+## 시연 JIT 선박 5척
+
+서비스 계정으로 `POPO_JIT_DEMO_DB=/별도/시연.sqlite python -m app.jit_demo`를 실행하고 같은 환경 변수를 백엔드에 설정한다. 기존 로그인 DB에는 `test1@example.test`부터 `test5@example.test`까지 선장 계정과 990000001~990000005의 승인된 MMSI를 순서대로 연결한다. 시연 DB를 운영 AIS DB와 공유하지 않는다. 다시 시드해도 응답 상태는 보존한다.
