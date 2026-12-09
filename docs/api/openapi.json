@@ -364,6 +364,241 @@
         }
       }
     },
+    "/v1/ops/vessels/{mmsi}/xai": {
+      "get": {
+        "tags": [
+          "xai"
+        ],
+        "summary": "Get Vessel Xai",
+        "operationId": "get_vessel_xai_v1_ops_vessels__mmsi__xai_get",
+        "parameters": [
+          {
+            "name": "mmsi",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Mmsi"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llm/reliability-briefing": {
+      "post": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Generate Reliability Briefing",
+        "operationId": "generate_reliability_briefing_v1_llm_reliability_briefing_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BriefingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llm/action-draft": {
+      "post": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Generate Action Draft",
+        "operationId": "generate_action_draft_v1_llm_action_draft_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llm/captain-copilot": {
+      "post": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Captain Copilot",
+        "operationId": "captain_copilot_v1_llm_captain_copilot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptainCopilotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llm/shift-report": {
+      "post": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Generate Shift Report",
+        "operationId": "generate_shift_report_v1_llm_shift_report_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llm/vessel-filter": {
+      "post": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Parse Vessel Filter",
+        "operationId": "parse_vessel_filter_v1_llm_vessel_filter_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VesselFilterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/mvp/vessels": {
       "get": {
         "summary": "Mvp Vessels",
@@ -2016,6 +2251,32 @@
   },
   "components": {
     "schemas": {
+      "ActionDraftRequest": {
+        "properties": {
+          "mmsi": {
+            "type": "integer",
+            "maximum": 999999999.0,
+            "minimum": 1.0,
+            "title": "Mmsi"
+          },
+          "action_type": {
+            "type": "string",
+            "enum": [
+              "vts_radio",
+              "radar_override",
+              "false_positive",
+              "coast_guard"
+            ],
+            "title": "Action Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mmsi",
+          "action_type"
+        ],
+        "title": "ActionDraftRequest"
+      },
       "AisAnalysisInput": {
         "properties": {
           "track": {
@@ -3233,6 +3494,21 @@
         ],
         "title": "BerthResult"
       },
+      "BriefingRequest": {
+        "properties": {
+          "mmsi": {
+            "type": "integer",
+            "maximum": 999999999.0,
+            "minimum": 1.0,
+            "title": "Mmsi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mmsi"
+        ],
+        "title": "BriefingRequest"
+      },
       "BuoyObservation": {
         "properties": {
           "TM": {
@@ -3434,6 +3710,45 @@
           "STN"
         ],
         "title": "BuoyObservation"
+      },
+      "CaptainCopilotRequest": {
+        "properties": {
+          "dispatch_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispatch Id"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "proposed_speed_kn": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 50.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Speed Kn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "CaptainCopilotRequest"
       },
       "CaptainRespondRequest": {
         "properties": {
@@ -7502,6 +7817,18 @@
         ],
         "title": "SensorPosition"
       },
+      "ShiftReportRequest": {
+        "properties": {
+          "shift_label": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Shift Label",
+            "default": "금일 교대 관제"
+          }
+        },
+        "type": "object",
+        "title": "ShiftReportRequest"
+      },
       "SignupRequest": {
         "properties": {
           "email": {
@@ -8679,6 +9006,21 @@
           "analysis"
         ],
         "title": "VesselDetailsResult"
+      },
+      "VesselFilterRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Query"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "VesselFilterRequest"
       },
       "VesselHistoryInput": {
         "properties": {

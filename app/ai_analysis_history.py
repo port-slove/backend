@@ -91,6 +91,24 @@ class AiAnalysisHistory:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def latest_per_vessel(self) -> list[dict]:
+        with closing(self._connect()) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                """
+                SELECT h.mmsi, h.port_code, h.observed_at_utc, h.received_at_utc, h.computed_at_utc, h.latency_ms,
+                       h.status, h.alert_level, h.reason, h.nll_score, h.pred_next_lat, h.pred_next_lon, h.model, h.source_mode
+                FROM ai_analysis_history h
+                INNER JOIN (
+                    SELECT mmsi, MAX(id) AS max_id
+                    FROM ai_analysis_history
+                    GROUP BY mmsi
+                ) latest ON h.id = latest.max_id
+                ORDER BY h.computed_at_utc DESC
+                """
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     def summary(self, since: datetime) -> dict:
         """Counts by status and latency percentiles for rows computed at or after `since` (UTC)."""
         start = since.astimezone(timezone.utc).isoformat()

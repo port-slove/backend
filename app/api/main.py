@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Callable, Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
@@ -20,6 +21,7 @@ from app.ai_analysis_history import AiAnalysisHistory
 from app.ai_client import DEFAULT_AI_URL, AiClient
 from app.ais_live import PORT_BOXES, AisLiveCollector, LivePosition, parse_box
 from app.api.auth_routes import register_auth_routes
+from app.api.llm_routes import register_llm_routes
 from app.api.mvp_routes import register_mvp_routes
 from app.api.ops_routes import register_ops_routes
 from app.ais_store import AisObservationStore
@@ -225,6 +227,28 @@ def create_app(
 
     application = FastAPI(title="POPO API", version="0.1.0", lifespan=lifespan)
 
+    raw_cors = os.environ.get("POPO_CORS_ORIGINS", "").strip()
+    cors_origins = (
+        [origin.strip() for origin in raw_cors.split(",") if origin.strip()]
+        if raw_cors
+        else [
+            "http://localhost:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3000",
+            "http://127.0.0.1:3001",
+            "http://211.233.206.91",
+            "https://211.233.206.91",
+        ]
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
     def resolved_db_path() -> str:
         return ais_db_path or os.environ.get("POPO_AISSTREAM_DB_PATH", "").strip() or DEFAULT_AIS_DB_PATH
 
@@ -240,6 +264,11 @@ def create_app(
         db_path=resolved_db_path,
         clock=resolved_clock,
         auth_secret=auth_secret,
+    )
+    register_llm_routes(
+        application,
+        db_path=resolved_db_path,
+        clock=resolved_clock,
     )
     register_mvp_routes(
         application,
@@ -266,40 +295,111 @@ def create_app(
             )
         return positions
 
+    def read_db_snapshots() -> list[LivePosition]:
+        store = AisObservationStore(resolved_db_path())
+        obs_list = store.recent_observations("incheon", 1)
+        if not obs_list:
+            obs_list = store.recent_observations("busan", 1)
+        positions: list[LivePosition] = []
+        for obs in obs_list:
+            time_utc = (obs.provider_time or obs.received_at).strftime(
+                "%Y-%m-%d %H:%M:%S.000000000 +0000 UTC"
+            )
+            positions.append(
+                LivePosition(
+                    received_at=obs.received_at,
+                    observed_at=obs.provider_time,
+                    position_status=(
+                        obs.position_status
+                        if obs.position_status in ("invalid", "unverified")
+                        else "unverified"
+                    ),
+                    reason_codes=list(obs.reason_codes),
+                    raw=AisStreamPosition.model_validate(
+                        {
+                            "MessageType": "PositionReport",
+                            "MetaData": {
+                                "MMSI": obs.mmsi,
+                                "ShipName": f"VESSEL {obs.mmsi}",
+                                "time_utc": time_utc,
+                            },
+                            "Message": {
+                                "PositionReport": {
+                                    "UserID": obs.mmsi,
+                                    "Valid": obs.provider_valid,
+                                    "Latitude": obs.latitude,
+                                    "Longitude": obs.longitude,
+                                    "Sog": obs.sog_kn,
+                                    "Cog": obs.cog_deg,
+                                    "Timestamp": 0,
+                                }
+                            },
+                        }
+                    ),
+                )
+            )
+        return positions
+
     @application.get("/v1/ais/positions", response_model=LiveAisResponse)
     async def live_ais_positions() -> LiveAisResponse:
         if ais_collector is None:
-            return LiveAisResponse(status=ais_status, positions=[])
+            return LiveAisResponse(status=ais_status, positions=await asyncio.to_thread(read_db_snapshots))
         if redis_client is None:
-            return LiveAisResponse(status="redis_unavailable", positions=[])
-        return LiveAisResponse(status=ais_collector.status, positions=await read_snapshots())
+            return LiveAisResponse(
+                status="redis_unavailable",
+                positions=await asyncio.to_thread(read_db_snapshots),
+            )
+        positions = await read_snapshots()
+        if not positions:
+            positions = await asyncio.to_thread(read_db_snapshots)
+        return LiveAisResponse(status=ais_collector.status, positions=positions)
 
     @application.get("/v1/ais/analysis", response_model=LiveAnalysisResponse)
     async def live_ais_analysis() -> LiveAnalysisResponse:
-        if redis_client is None:
-            return LiveAnalysisResponse(analyses=[])
         views: list[AnalysisView] = []
-        async for key in redis_client.scan_iter(match=ANALYSIS_KEY.format(mmsi="*")):
-            h = await redis_client.hgetall(key)
-            if not h:
-                continue
-            views.append(
-                AnalysisView(
-                    model=h["model"],
-                    mmsi=key.rsplit(":", 1)[-1],
-                    status=h["status"],
-                    alert_level=h["alert_level"] or None,
-                    reason=h["reason"] or None,
-                    reason_ko=h["reason_ko"] or None,
-                    accepted=None if h["accepted"] == "" else h["accepted"] == "true",
-                    nll_score=float(h["nll_score"]) if h["nll_score"] else None,
-                    pred_next_lat=float(h["pred_next_lat"]) if h["pred_next_lat"] else None,
-                    pred_next_lon=float(h["pred_next_lon"]) if h["pred_next_lon"] else None,
-                    observed_at=h["observed_at"] or None,
-                    computed_at=h["computed_at"],
-                    latency_ms=float(h["latency_ms"]) if h["latency_ms"] else None,
+        if redis_client is not None:
+            async for key in redis_client.scan_iter(match=ANALYSIS_KEY.format(mmsi="*")):
+                h = await redis_client.hgetall(key)
+                if not h:
+                    continue
+                views.append(
+                    AnalysisView(
+                        model=h["model"],
+                        mmsi=key.rsplit(":", 1)[-1],
+                        status=h["status"],
+                        alert_level=h["alert_level"] or None,
+                        reason=h["reason"] or None,
+                        reason_ko=h["reason_ko"] or None,
+                        accepted=None if h["accepted"] == "" else h["accepted"] == "true",
+                        nll_score=float(h["nll_score"]) if h["nll_score"] else None,
+                        pred_next_lat=float(h["pred_next_lat"]) if h["pred_next_lat"] else None,
+                        pred_next_lon=float(h["pred_next_lon"]) if h["pred_next_lon"] else None,
+                        observed_at=h["observed_at"] or None,
+                        computed_at=h["computed_at"],
+                        latency_ms=float(h["latency_ms"]) if h["latency_ms"] else None,
+                    )
                 )
-            )
+        if not views:
+            rows = await asyncio.to_thread(AiAnalysisHistory(resolved_db_path()).latest_per_vessel)
+            for row in rows:
+                alert = row.get("alert_level")
+                views.append(
+                    AnalysisView(
+                        model=str(row.get("model") or "transformer"),
+                        mmsi=str(row["mmsi"]),
+                        status=str(row.get("status") or "ok"),
+                        alert_level=alert,
+                        reason=row.get("reason"),
+                        reason_ko=row.get("reason"),
+                        accepted=(alert == "normal") if alert else None,
+                        nll_score=row.get("nll_score"),
+                        pred_next_lat=row.get("pred_next_lat"),
+                        pred_next_lon=row.get("pred_next_lon"),
+                        observed_at=row.get("observed_at_utc"),
+                        computed_at=str(row.get("computed_at_utc") or ""),
+                        latency_ms=row.get("latency_ms"),
+                    )
+                )
         return LiveAnalysisResponse(analyses=views)
 
     @application.get("/v1/ais/analysis/history")
