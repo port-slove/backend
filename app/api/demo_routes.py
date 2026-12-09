@@ -88,11 +88,11 @@ def register_demo_routes(
             return user
         with scenarios() as conn:
             if conn is not None:
-                row = conn.execute(
-                    "UPDATE demo_jit_scenarios SET status='pending' WHERE mmsi=? RETURNING *", (mmsi,)
-                ).fetchone()
-                if row is not None:
-                    return item(row)
+                updated = conn.execute("UPDATE demo_jit_scenarios SET status='pending' WHERE mmsi=?", (mmsi,))
+                if updated.rowcount:
+                    return item(
+                        conn.execute("SELECT * FROM demo_jit_scenarios WHERE mmsi=?", (mmsi,)).fetchone()
+                    )
             raise HTTPException(404, "No such demo vessel")
 
     @app.get("/v1/demo/captain", response_model=DemoCaptain, tags=["demo"])
@@ -123,13 +123,17 @@ def register_demo_routes(
             if conn is not None:
                 status = "accepted" if body.action == "accept" else "rejected"
                 owner = (user.email, user.vessel_mmsi)
-                row = conn.execute(
+                updated = conn.execute(
                     "UPDATE demo_jit_scenarios SET status=? WHERE captain_email=? AND mmsi=? "
-                    "AND status='pending' RETURNING *",
+                    "AND status='pending'",
                     (status, *owner),
-                ).fetchone()
-                if row is not None:
-                    return item(row)
+                )
+                if updated.rowcount:
+                    return item(
+                        conn.execute(
+                            "SELECT * FROM demo_jit_scenarios WHERE mmsi=?", (user.vessel_mmsi,)
+                        ).fetchone()
+                    )
                 if conn.execute(
                     "SELECT 1 FROM demo_jit_scenarios WHERE captain_email=? AND mmsi=?", owner
                 ).fetchone():
