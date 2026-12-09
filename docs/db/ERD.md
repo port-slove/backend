@@ -1,6 +1,6 @@
 # 데이터베이스 / ERD 명세서
 
-**상태: 구현 중 (SQLite, 표준 `sqlite3`).** 현재 SQLite 테이블은 `ais_observations`(원본 관측), `mvp_recommendation_runs`(권고 계산 실행 결과), `ai_analysis_history`(실시간 판정 이력)다. 구조는 [`schema.dbml`](schema.dbml)을 따른다.
+**상태: 구현 중 (SQLite, 표준 `sqlite3`).** 주요 SQLite 테이블은 `ais_observations`(원본 관측), `mvp_recommendation_runs`(권고 계산 실행 결과), `ai_analysis_history`(실시간 판정 이력)다. 구조는 [`schema.dbml`](schema.dbml)을 따른다.
 
 **실시간 상태는 Redis에 있으며 SQLite가 아니다.** 다이어그램 기준으로 `Redis · event & state`(Streams `real:events:ais`, Snapshot `real:state:{mmsi}`)와 `Redis · Results`(`real:analysis:{mmsi}`)를 쓴다. `sim:*` 네임스페이스는 시뮬레이션 전용이며 이 파이프라인이 읽거나 쓰지 않는다. Redis는 DB 스키마가 아니므로 `schema.dbml`에 넣지 않고 이 문서의 아래 절에서 키 구조를 관리한다.
 
@@ -30,6 +30,11 @@
 - 보관: 7일. Analytics Worker가 1,000건마다 오래된 행을 삭제한다.
 - 출처: `source_mode`는 항상 `live`. 모델명은 `model`에 기록한다.
 
+### 운영 권고와 MMSI 연결
+- 기존 `recommendation_dispatches`에 권고와 응답을 저장한다. 새 `recommendation_dispatch_approvals` 레코드가 있는 권고만 운영 목록에 공개한다. 이전 데모 행은 보존한다.
+- `captain_vessel_bindings`에는 관리자 역할 변경 API에서 승인한 MMSI를 저장한다. 계정의 현재 역할 및 MMSI와 일치할 때만 접근할 수 있다.
+- 두 테이블은 첫 접근 시 기존 SQLite에 추가된다. 데이터 이전 없이 새 테이블이 비어 있는 상태에서 시작한다.
+
 ## Redis 키 구조 (실시간 파이프라인)
 | 키 | 자료형 | 담당 | 내용 |
 |---|---|---|---|
@@ -42,7 +47,7 @@
 - `sim:events:*`, `sim:state:*`, `sim:analysis:*`는 이 파이프라인에서 생성하지 않는다.
 
 ## 관계 및 제약
-- 외래키 없음. SQLite 테이블들은 서로 관계가 없다(실행 결과는 관측 데이터 이후 시점의 요청 스냅샷이다).
+- 승인된 선장 MMSI는 계정을 참조한다. 운영 권고 승인은 권고 행, 관리자 계정 및 승인에 사용된 AIS 관측을 참조한다. 모의 실행 결과는 별도로 관리한다.
 - 중복 허용: 같은 MMSI가 여러 번 수신되면 `ais_observations`에 행이 여러 개 생긴다.
 - 인덱스: `(port_code, mmsi, received_at_utc)`, `(port_code, evaluated_at_utc)`, `(mmsi, computed_at_utc)`.
 
@@ -51,3 +56,4 @@
 - 2026-11-16: `mvp_recommendation_runs` 추가.
 - 2026-11-28: `ai_analysis_history` 추가. Redis 키 구조 정의(Streams, state, analysis). 기존 `ais_observations`는 State Consumer가 채운다.
 - 2026-12-08: `users` 추가 (`app/auth.py`). 회원가입/로그인/역할(`admin` | `captain`) 인증 저장용.
+- 2026-12-09: `captain_vessel_bindings`, `recommendation_dispatch_approvals`를 추가했다.

@@ -105,3 +105,5 @@ python3 scripts/harness/check_db.py               # DB 코드 존재 시 테스�
 - Ruff/Bandit/Alembic이 통과해도 애플리케이션 테스트, API·ERD 문서 동기화, 보안 설계 리뷰는 별도 필수다.
 
 JIT 비교 대상 전체를 페이지로 조회하는 백엔드 API는 [JIT 권고 비교 페이지](docs/api/README.md#jit-권고-비교-페이지)를 참조한다.
+
+관리자 권고 전송과 선장 응답의 인증·MMSI 승인·실제 AIS 검증 요구사항은 [운영 권고 API](docs/api/README.md#관리자-권고-전송과-선장-응답)를 참조한다.

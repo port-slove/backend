@@ -225,6 +225,57 @@
         }
       }
     },
+    "/v1/ops/recommendations": {
+      "post": {
+        "tags": [
+          "ops"
+        ],
+        "summary": "Dispatch Recommendation",
+        "operationId": "dispatch_recommendation_v1_ops_recommendations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DispatchReceipt"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing dispatch for the same request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DispatchReceipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/ops/recommendations/history": {
       "get": {
         "tags": [
@@ -4247,6 +4298,166 @@
           "points"
         ],
         "title": "Deduction"
+      },
+      "DispatchReceipt": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "mmsi": {
+            "type": "integer",
+            "title": "Mmsi"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "sent_at_utc": {
+            "type": "string",
+            "title": "Sent At Utc"
+          },
+          "target_eta_utc": {
+            "type": "string",
+            "title": "Target Eta Utc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mmsi",
+          "status",
+          "sent_at_utc",
+          "target_eta_utc"
+        ],
+        "title": "DispatchReceipt"
+      },
+      "DispatchRequest": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "source_mode": {
+            "type": "string",
+            "const": "live",
+            "title": "Source Mode"
+          },
+          "port": {
+            "type": "string",
+            "enum": [
+              "incheon",
+              "busan"
+            ],
+            "title": "Port",
+            "default": "incheon"
+          },
+          "mmsi": {
+            "type": "integer",
+            "maximum": 999999999.0,
+            "minimum": 100000000.0,
+            "title": "Mmsi"
+          },
+          "vessel_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel Name"
+          },
+          "imo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 24
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imo"
+          },
+          "berth": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Berth"
+          },
+          "current_speed_kn": {
+            "type": "number",
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Current Speed Kn"
+          },
+          "recommended_speed_kn": {
+            "type": "number",
+            "maximum": 60.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Recommended Speed Kn"
+          },
+          "eta": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Eta"
+          },
+          "target_eta": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Target Eta"
+          },
+          "distance_nm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Distance Nm"
+          },
+          "fuel_saved_t": {
+            "type": "number",
+            "title": "Fuel Saved T"
+          },
+          "co2_saved_t": {
+            "type": "number",
+            "title": "Co2 Saved T"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "source_mode",
+          "mmsi",
+          "current_speed_kn",
+          "recommended_speed_kn",
+          "eta",
+          "target_eta",
+          "distance_nm",
+          "fuel_saved_t",
+          "co2_saved_t"
+        ],
+        "title": "DispatchRequest"
       },
       "EstimatedSaving": {
         "properties": {

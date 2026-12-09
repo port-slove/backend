@@ -2,12 +2,13 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from app.api.auth_routes import AUTH_COOKIE_NAME
 from app.api.main import create_app
-from app.auth import DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD, DEFAULT_TOKEN_TTL_SECONDS
+from app.auth import DEFAULT_ADMIN_EMAIL, DEFAULT_TOKEN_TTL_SECONDS
 
 UTC = timezone.utc
 
@@ -23,6 +24,13 @@ class AuthApiTests(unittest.TestCase):
             auth_secret="test-secret-key",
         )
         self.client = TestClient(self.app)
+        self.admin_password = "integration-admin-password"
+        env = patch.dict(
+            "os.environ",
+            {"POPO_ADMIN_EMAIL": DEFAULT_ADMIN_EMAIL, "POPO_ADMIN_PASSWORD": self.admin_password},
+        )
+        env.start()
+        self.addCleanup(env.stop)
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -88,7 +96,7 @@ class AuthApiTests(unittest.TestCase):
         self.client.cookies.clear()
         admin_login = self.client.post(
             "/v1/auth/login",
-            json={"email": DEFAULT_ADMIN_EMAIL, "password": DEFAULT_ADMIN_PASSWORD},
+            json={"email": DEFAULT_ADMIN_EMAIL, "password": self.admin_password},
         )
         self.assertEqual(admin_login.status_code, 200)
         admin_user = admin_login.json()["user"]

@@ -69,3 +69,46 @@ Table users {
     email [name: 'ix_users_email']
   }
 }
+
+Table captain_vessel_bindings {
+  user_id integer [pk, ref: > users.id]
+  mmsi integer [not null, note: '관리자가 승인한 선박 MMSI']
+}
+
+Table recommendation_dispatches {
+  id integer [pk, increment]
+  mmsi integer [not null]
+  vessel_name text [not null]
+  imo text [not null, default: 'IMO 9842103']
+  berth text [not null]
+  current_speed_kn real [not null]
+  recommended_speed_kn real [not null]
+  eta text [not null, note: '신규 승인 기록은 UTC ISO 8601']
+  target_eta text [not null, note: '신규 승인 기록은 UTC ISO 8601']
+  distance_nm real [not null, default: 18.5]
+  fuel_saved_t real [not null, default: 0]
+  co2_saved_t real [not null, default: 0]
+  status text [not null, note: 'pending | accepted | adjustment_requested | rejected | held']
+  note text [not null, default: '—']
+  owner_name text [not null, default: '항만총괄관리자']
+  sender_org text [not null, default: '인천항만공사 VTS']
+  sent_at_utc text [not null]
+  responded_at_utc text
+  response_minutes integer
+
+  indexes {
+    (mmsi, sent_at_utc) [name: 'ix_rec_dispatches_mmsi_time']
+  }
+}
+
+Table recommendation_dispatch_approvals {
+  dispatch_id integer [pk, ref: > recommendation_dispatches.id]
+  approved_by_user_id integer [not null, ref: > users.id]
+  ais_observation_id integer [not null, ref: > ais_observations.id]
+  request_id text [not null]
+  request_hash text [not null, note: '정규화한 요청의 SHA-256']
+
+  indexes {
+    (approved_by_user_id, request_id) [unique]
+  }
+}
