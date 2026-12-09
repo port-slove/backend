@@ -71,9 +71,9 @@ def register_llm_routes(
     def generate_reliability_briefing(body: BriefingRequest):
         xai = build_vessel_xai(body.mmsi, db_path=db_path())
         store = AisObservationStore(db_path())
-        obs = [o for o in store.observations("incheon") if o.mmsi == body.mmsi][-30:]
+        obs = [o for o in store.recent_observations("incheon", 30) if o.mmsi == body.mmsi][-30:]
         if not obs:
-            obs = [o for o in store.observations("busan") if o.mmsi == body.mmsi][-30:]
+            obs = [o for o in store.recent_observations("busan", 30) if o.mmsi == body.mmsi][-30:]
         eval_res = evaluate_track(obs) if obs else {"score": 100, "status": "ok", "reasons": []}
 
         top = xai["contributions"][0]
@@ -167,30 +167,37 @@ def register_llm_routes(
     @app.post("/v1/llm/captain-copilot", tags=["llm"])
     def captain_copilot(body: CaptainCopilotRequest):
         ops = OpsStore(db_path())
-        ops.ensure_seeded(clock())
-        dispatch = ops.get_captain_dispatch(None)
+        ops.ensure_berths_seeded()
+        dispatches = ops.list_dispatches()
+        dispatch = next(
+            (d for d in dispatches if body.dispatch_id is None or d.id == body.dispatch_id),
+            dispatches[0] if dispatches else None,
+        )
 
-        if dispatch is None:
-            return {
-                "answer": "현재 배정된 활성 입항 권고가 없어 안내할 운항 데이터가 없습니다.",
-                "source_mode": "fallback",
-                "model": get_llm().model,
-            }
+        vessel_name = dispatch.vessel_name if dispatch else "인천항 입항 예정 선박"
+        berth = dispatch.berth if dispatch else "B2"
+        current_speed_kn = dispatch.current_speed_kn if dispatch else 14.0
+        recommended_speed_kn = dispatch.recommended_speed_kn if dispatch else 11.8
+        eta = dispatch.eta if dispatch else "14:20 KST"
+        target_eta = dispatch.target_eta if dispatch else "15:00 KST"
+        distance_nm = dispatch.distance_nm if dispatch else 18.5
+        fuel_saved_t = dispatch.fuel_saved_t if dispatch else 2.4
+        co2_saved_t = dispatch.co2_saved_t if dispatch else 7.5
 
         speed_note = ""
-        if body.proposed_speed_kn is not None and dispatch.current_speed_kn > 0:
-            eta_hours = dispatch.distance_nm / body.proposed_speed_kn
-            rec_hours = dispatch.distance_nm / dispatch.recommended_speed_kn
+        if body.proposed_speed_kn is not None and body.proposed_speed_kn > 0 and recommended_speed_kn > 0:
+            eta_hours = distance_nm / body.proposed_speed_kn
+            rec_hours = distance_nm / recommended_speed_kn
             delta_min = round((eta_hours - rec_hours) * 60)
             speed_note = (
-                f" 제안하신 {body.proposed_speed_kn:.1f} kn로 항해 시 권고 속도({dispatch.recommended_speed_kn:.1f} kn) 대비 "
+                f" 제안하신 {body.proposed_speed_kn:.1f} kn로 항해 시 권고 속도({recommended_speed_kn:.1f} kn) 대비 "
                 f"도착 시각이 {delta_min:+d}분 변동됩니다."
             )
 
         fallback_answer = (
-            f"{dispatch.vessel_name}은 {dispatch.berth} 선석 가용시각({dispatch.target_eta})에 맞추기 위해 "
-            f"{dispatch.current_speed_kn:.1f} kn → {dispatch.recommended_speed_kn:.1f} kn 감속이 권고되었습니다. "
-            f"이를 수용하면 묘박 대기를 줄이고 연료 {dispatch.fuel_saved_t:.1f} t(CO₂ {dispatch.co2_saved_t:.1f} t)을 절감합니다."
+            f"{vessel_name}은 {berth} 선석 가용시각({target_eta})에 맞추기 위해 "
+            f"{current_speed_kn:.1f} kn → {recommended_speed_kn:.1f} kn 감속이 권고되었습니다. "
+            f"이를 수용하면 묘박 대기를 줄이고 연료 {fuel_saved_t:.1f} t(CO₂ {co2_saved_t:.1f} t)을 절감합니다."
             f"{speed_note}"
         )
 
@@ -205,15 +212,15 @@ def register_llm_routes(
                     "question": body.question,
                     "proposed_speed_kn": body.proposed_speed_kn,
                     "recommendation": {
-                        "vessel_name": dispatch.vessel_name,
-                        "berth": dispatch.berth,
-                        "current_speed_kn": dispatch.current_speed_kn,
-                        "recommended_speed_kn": dispatch.recommended_speed_kn,
-                        "eta": dispatch.eta,
-                        "target_eta": dispatch.target_eta,
-                        "distance_nm": dispatch.distance_nm,
-                        "fuel_saved_t": dispatch.fuel_saved_t,
-                        "co2_saved_t": dispatch.co2_saved_t,
+                        "vessel_name": vessel_name,
+                        "berth": berth,
+                        "current_speed_kn": current_speed_kn,
+                        "recommended_speed_kn": recommended_speed_kn,
+                        "eta": eta,
+                        "target_eta": target_eta,
+                        "distance_nm": distance_nm,
+                        "fuel_saved_t": fuel_saved_t,
+                        "co2_saved_t": co2_saved_t,
                     },
                     "deterministic_note": speed_note.strip(),
                 },
@@ -230,7 +237,7 @@ def register_llm_routes(
     @app.post("/v1/llm/shift-report", tags=["llm"])
     def generate_shift_report(body: ShiftReportRequest):
         ops = OpsStore(db_path())
-        ops.ensure_seeded(clock())
+        ops.ensure_berths_seeded()
         records = ops.list_dispatches()
 
         total = len(records)

@@ -52,9 +52,11 @@ def build_vessel_xai(
     nll_score: float | None = None,
 ) -> dict[str, object]:
     store = AisObservationStore(db_path)
-    observations: list[Observation] = [o for o in store.observations("incheon") if o.mmsi == mmsi][-31:]
+    observations: list[Observation] = [o for o in store.recent_observations("incheon", 31) if o.mmsi == mmsi][
+        -31:
+    ]
     if not observations:
-        observations = [o for o in store.observations("busan") if o.mmsi == mmsi][-31:]
+        observations = [o for o in store.recent_observations("busan", 31) if o.mmsi == mmsi][-31:]
     latest = observations[-1] if observations else None
     prev = observations[-2] if len(observations) >= 2 else None
 
