@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Callable, Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
@@ -225,6 +226,28 @@ def create_app(
                 await ai_client.aclose()
 
     application = FastAPI(title="POPO API", version="0.1.0", lifespan=lifespan)
+
+    raw_cors = os.environ.get("POPO_CORS_ORIGINS", "").strip()
+    cors_origins = (
+        [origin.strip() for origin in raw_cors.split(",") if origin.strip()]
+        if raw_cors
+        else [
+            "http://localhost:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3000",
+            "http://127.0.0.1:3001",
+            "http://211.233.206.91",
+            "https://211.233.206.91",
+        ]
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     def resolved_db_path() -> str:
         return ais_db_path or os.environ.get("POPO_AISSTREAM_DB_PATH", "").strip() or DEFAULT_AIS_DB_PATH
