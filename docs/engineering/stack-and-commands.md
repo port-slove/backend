@@ -32,3 +32,9 @@ AISStream 수집은 `requirements.txt`의 websockets가 필요하다. 서버 환
 테스트 명령:
 - 백엔드: `python -m unittest discover -s tests -p "test_*.py"`. Redis 파이프라인 테스트는 `POPO_TEST_REDIS_URL`(기본 `redis://127.0.0.1:6380/15`)에 연결될 때만 실행된다.
 - popo-ai: `python -m unittest discover -s services/popo-ai/tests -p "test_*.py"`. torch와 numpy가 필요하다.
+
+프론트 서버가 127.0.0.1:3001, 백엔드가 127.0.0.1:3000에서 실행되는 기존 Nginx 서버는 `scripts/deploy/frontend-nginx.sh`를 root로 실행해 연결할 수 있다. 스크립트는 기존 `/etc/nginx/conf.d/popo.conf`가 예상한 단일 `location /`을 포함할 때만 변경하고, 실패하면 백업을 복원한다. 실제 서버 적용과 접속 검증은 사용자 실행 결과를 확인해야 한다.
+
+## 시드 관리자 복구
+
+관리자가 이미 생성된 DB에서는 `POPO_ADMIN_PASSWORD` 변경만으로 해시가 갱신되지 않는다. 서비스를 중지하고 백업한 뒤, 백엔드 작업 디렉터리에서 서비스와 같은 `POPO_AISSTREAM_DB_PATH`, `POPO_ADMIN_EMAIL` 설정으로 `.venv/bin/python -m app.bootstrap_admin`을 실행한다. 프롬프트에 새 비밀번호(12~128자)를 입력한다. 지정한 기존 관리자만, 기본 비밀번호인 경우에만 변경한다. 기존 JWT가 권한을 얻지 않도록 **서비스를 다시 시작하기 전에** `POPO_AUTH_SECRET`도 새 난수로 교체한다. 모든 사용자가 다시 로그인해야 한다. 비밀번호는 HTTPS 또는 SSH 터널에서만 사용한다.

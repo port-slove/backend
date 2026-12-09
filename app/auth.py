@@ -32,6 +32,10 @@ CREATE TABLE IF NOT EXISTS users (
     created_at_utc TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_users_email ON users (email);
+CREATE TABLE IF NOT EXISTS captain_vessel_bindings (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    mmsi INTEGER NOT NULL
+);
 """
 
 
@@ -59,6 +63,11 @@ def get_auth_secret(override: str | None = None) -> str:
         return override
     env_secret = os.environ.get("POPO_AUTH_SECRET", "").strip()
     return env_secret or _DEV_FALLBACK_SECRET
+
+
+def get_operational_auth_secret(override: str | None = None) -> str | None:
+    secret = get_auth_secret(override)
+    return None if secret == _DEV_FALLBACK_SECRET else secret
 
 
 def hash_password(password: str) -> str:
@@ -237,6 +246,12 @@ class UserStore:
             )
             if cursor.rowcount == 0:
                 return None
+            conn.execute("DELETE FROM captain_vessel_bindings WHERE user_id = ?", (user_id,))
+            if resolved_mmsi is not None:
+                conn.execute(
+                    "INSERT INTO captain_vessel_bindings (user_id, mmsi) VALUES (?, ?)",
+                    (user_id, resolved_mmsi),
+                )
             row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         return self._to_record(row) if row is not None else None
 

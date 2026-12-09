@@ -30,6 +30,8 @@
     {"name": "vsr-simulation", "category": "integration", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_vsr_simulation.py"]},
     {"name": "kpi-simulation", "category": "integration", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_kpi_simulation.py"]},
     {"name": "operations-simulation", "category": "integration", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_operations_simulation.py"]},
+    {"name": "operations-dispatch", "category": "integration", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_ops_dispatch.py"]},
+    {"name": "authentication", "category": "integration", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_auth.py"]},
     {"name": "timeline-simulation", "category": "integration", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_timeline_simulation.py"]},
     {"name": "arrival-order-simulation", "category": "integration", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_arrival_order_simulation.py"]},
     {"name": "reoptimization-simulation", "category": "integration", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_reoptimization_simulation.py"]},

@@ -3,9 +3,12 @@
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
+
+from app.ais_store import AisObservationStore
+from app.auth import UserStore
 
 DispatchStatus = Literal["accepted", "adjustment_requested", "rejected", "held", "pending"]
 
@@ -51,6 +54,14 @@ CREATE TABLE IF NOT EXISTS recommendation_dispatches (
 );
 CREATE INDEX IF NOT EXISTS ix_rec_dispatches_mmsi_time
     ON recommendation_dispatches (mmsi, sent_at_utc DESC);
+CREATE TABLE IF NOT EXISTS recommendation_dispatch_approvals (
+    dispatch_id INTEGER PRIMARY KEY REFERENCES recommendation_dispatches(id),
+    approved_by_user_id INTEGER NOT NULL REFERENCES users(id),
+    ais_observation_id INTEGER NOT NULL REFERENCES ais_observations(id),
+    request_id TEXT NOT NULL,
+    request_hash TEXT NOT NULL,
+    UNIQUE (approved_by_user_id, request_id)
+);
 """
 
 
@@ -77,6 +88,29 @@ class DispatchRecord:
     response_minutes: int | None
 
 
+@dataclass(frozen=True)
+class DispatchDraft:
+    port: str
+    mmsi: int
+    vessel_name: str | None
+    imo: str | None
+    berth: str | None
+    current_speed_kn: float
+    recommended_speed_kn: float
+    eta: datetime
+    target_eta: datetime
+    distance_nm: float
+    fuel_saved_t: float
+    co2_saved_t: float
+    note: str | None
+    request_id: str
+    request_hash: str
+
+
+class DispatchError(Exception):
+    """Dispatch could not be created or updated."""
+
+
 class OpsStore:
     def __init__(self, path: str | Path):
         self._path = str(path)
@@ -90,7 +124,7 @@ class OpsStore:
         conn.execute("PRAGMA foreign_keys = ON")
         return conn
 
-    def ensure_seeded(self, now: datetime) -> None:
+    def ensure_berths_seeded(self) -> None:
         with closing(self._connect()) as conn, conn:
             berth_count = conn.execute("SELECT COUNT(*) FROM berth_schedules").fetchone()[0]
             if berth_count == 0:
@@ -202,126 +236,6 @@ class OpsStore:
                     ],
                 )
 
-            rec_count = conn.execute("SELECT COUNT(*) FROM recommendation_dispatches").fetchone()[0]
-            if rec_count == 0:
-                base_ts = now.astimezone(timezone.utc)
-                from datetime import timedelta
-
-                def ts(mins_ago: int) -> str:
-                    return (base_ts - timedelta(minutes=mins_ago)).isoformat()
-
-                conn.executemany(
-                    """
-                    INSERT INTO recommendation_dispatches (
-                        mmsi, vessel_name, imo, berth, current_speed_kn, recommended_speed_kn,
-                        eta, target_eta, distance_nm, fuel_saved_t, co2_saved_t,
-                        status, note, owner_name, sender_org, sent_at_utc, responded_at_utc, response_minutes
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    [
-                        (
-                            440100004,
-                            "BADA LINK",
-                            "IMO 9842103",
-                            "4부두 A2",
-                            12.4,
-                            10.8,
-                            "17:20",
-                            "17:45",
-                            18.5,
-                            4.2,
-                            13.1,
-                            "pending",
-                            "선박 응답 대기 중",
-                            "항만총괄관리자",
-                            "인천항만공사 VTS",
-                            ts(8),
-                            None,
-                            None,
-                        ),
-                        (
-                            440100003,
-                            "HANBIT PIONEER",
-                            "IMO 9711204",
-                            "3부두 B2",
-                            13.6,
-                            11.6,
-                            "16:05",
-                            "16:30",
-                            24.0,
-                            6.8,
-                            21.2,
-                            "accepted",
-                            "—",
-                            "항만총괄관리자",
-                            "인천항만공사 VTS",
-                            ts(19),
-                            ts(15),
-                            4,
-                        ),
-                        (
-                            440100002,
-                            "GEUMJEONG 7",
-                            "IMO 9655190",
-                            "4부두 A1",
-                            15.0,
-                            11.6,
-                            "18:10",
-                            "18:30",
-                            31.2,
-                            9.5,
-                            29.6,
-                            "rejected",
-                            "기관 점검으로 감속 불가",
-                            "항만총괄관리자",
-                            "인천항만공사 VTS",
-                            ts(32),
-                            ts(26),
-                            6,
-                        ),
-                        (
-                            440100005,
-                            "NURI TRADER",
-                            "IMO 9580442",
-                            "3부두 B3",
-                            11.8,
-                            11.8,
-                            "19:00",
-                            "19:20",
-                            19.4,
-                            3.1,
-                            9.7,
-                            "accepted",
-                            "—",
-                            "항만총괄관리자",
-                            "인천항만공사 VTS",
-                            ts(48),
-                            ts(45),
-                            3,
-                        ),
-                        (
-                            440100001,
-                            "SEOHAE STAR",
-                            "IMO 9901122",
-                            "3부두 B1",
-                            14.2,
-                            11.0,
-                            "16:40",
-                            "17:10",
-                            22.1,
-                            0.0,
-                            0.0,
-                            "held",
-                            "신뢰도 40점 미만 자동 보류",
-                            "시스템",
-                            "인천항만공사 VTS",
-                            ts(65),
-                            None,
-                            None,
-                        ),
-                    ],
-                )
-
     def get_berth_timeline(self) -> list[dict]:
         with closing(self._connect()) as conn:
             rows = conn.execute("SELECT * FROM berth_schedules ORDER BY id ASC").fetchall()
@@ -376,65 +290,154 @@ class OpsStore:
             response_minutes=int(row["response_minutes"]) if row["response_minutes"] is not None else None,
         )
 
-    def list_dispatches(self) -> list[DispatchRecord]:
-        with closing(self._connect()) as conn:
-            rows = conn.execute(
-                "SELECT * FROM recommendation_dispatches ORDER BY sent_at_utc DESC, id DESC"
-            ).fetchall()
-        return [self._to_dispatch(r) for r in rows]
-
-    def get_captain_dispatch(self, vessel_mmsi: int | None) -> DispatchRecord | None:
-        with closing(self._connect()) as conn:
-            if vessel_mmsi is not None:
-                row = conn.execute(
-                    "SELECT * FROM recommendation_dispatches WHERE mmsi = ? ORDER BY sent_at_utc DESC, id DESC LIMIT 1",
-                    (vessel_mmsi,),
-                ).fetchone()
-                if row is not None:
-                    return self._to_dispatch(row)
-            row = conn.execute(
-                "SELECT * FROM recommendation_dispatches WHERE status != 'held' ORDER BY sent_at_utc DESC, id DESC LIMIT 1"
+    def create_dispatch(
+        self, draft: DispatchDraft, *, administrator_id: int, now: datetime
+    ) -> tuple[DispatchRecord, bool]:
+        # Existing SQLite databases get the new tables via CREATE TABLE IF NOT EXISTS.
+        UserStore(self._path)
+        AisObservationStore(self._path)
+        now = now.astimezone(timezone.utc)
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            admin = conn.execute(
+                "SELECT name FROM users WHERE id = ? AND role = 'admin'", (administrator_id,)
             ).fetchone()
-        return self._to_dispatch(row) if row is not None else None
+            if admin is None:
+                raise DispatchError("administrator_required")
+
+            prior = conn.execute(
+                """
+                SELECT d.*, a.request_hash FROM recommendation_dispatches d
+                JOIN recommendation_dispatch_approvals a ON a.dispatch_id = d.id
+                WHERE a.approved_by_user_id = ? AND a.request_id = ?
+                """,
+                (administrator_id, draft.request_id),
+            ).fetchone()
+            if prior is not None:
+                if prior["request_hash"] != draft.request_hash:
+                    raise DispatchError("request_id_conflict")
+                return self._to_dispatch(prior), False
+
+            if draft.target_eta <= now:
+                raise DispatchError("target_eta_elapsed")
+            observation = conn.execute(
+                """
+                SELECT id, received_at_utc, position_status, provider_valid
+                FROM ais_observations
+                WHERE port_code = ? AND mmsi = ? AND source_mode = 'live'
+                ORDER BY received_at_utc DESC, id DESC LIMIT 1
+                """,
+                (draft.port, draft.mmsi),
+            ).fetchone()
+            if (
+                observation is None
+                or observation["position_status"] != "verified"
+                or not observation["provider_valid"]
+            ):
+                raise DispatchError("verified_position_required")
+            received_at = datetime.fromisoformat(observation["received_at_utc"])
+            if not now - timedelta(minutes=30) <= received_at <= now:
+                raise DispatchError("fresh_position_required")
+            cursor = conn.execute(
+                """
+                INSERT INTO recommendation_dispatches (
+                    mmsi, vessel_name, imo, berth, current_speed_kn, recommended_speed_kn,
+                    eta, target_eta, distance_nm, fuel_saved_t, co2_saved_t,
+                    status, note, owner_name, sender_org, sent_at_utc
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)
+                """,
+                (
+                    draft.mmsi,
+                    draft.vessel_name or f"MMSI {draft.mmsi}",
+                    draft.imo or "—",
+                    draft.berth or "—",
+                    draft.current_speed_kn,
+                    draft.recommended_speed_kn,
+                    draft.eta.isoformat(),
+                    draft.target_eta.isoformat(),
+                    draft.distance_nm,
+                    draft.fuel_saved_t,
+                    draft.co2_saved_t,
+                    draft.note or "—",
+                    admin["name"],
+                    "항만 운영",
+                    now.isoformat(),
+                ),
+            )
+            conn.execute(
+                """
+                INSERT INTO recommendation_dispatch_approvals (
+                    dispatch_id, approved_by_user_id, ais_observation_id, request_id, request_hash
+                ) VALUES (?, ?, ?, ?, ?)
+                """,
+                (cursor.lastrowid, administrator_id, observation["id"], draft.request_id, draft.request_hash),
+            )
+            row = conn.execute(
+                "SELECT * FROM recommendation_dispatches WHERE id = ?", (cursor.lastrowid,)
+            ).fetchone()
+        return self._to_dispatch(row), True
+
+    def list_dispatches(self, *, captain_id: int | None = None) -> list[DispatchRecord]:
+        with closing(self._connect()) as conn:
+            if captain_id is None:
+                rows = conn.execute(
+                    """
+                    SELECT d.* FROM recommendation_dispatches d
+                    JOIN recommendation_dispatch_approvals a ON a.dispatch_id = d.id
+                    ORDER BY d.sent_at_utc DESC, d.id DESC
+                    """
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT d.* FROM recommendation_dispatches d
+                    JOIN recommendation_dispatch_approvals a ON a.dispatch_id = d.id
+                    JOIN captain_vessel_bindings b ON b.mmsi = d.mmsi
+                    JOIN users u ON u.id = b.user_id AND u.vessel_mmsi = b.mmsi
+                    WHERE u.id = ? AND u.role = 'captain'
+                    ORDER BY d.sent_at_utc DESC, d.id DESC LIMIT 6
+                    """,
+                    (captain_id,),
+                ).fetchall()
+        return [self._to_dispatch(r) for r in rows]
 
     def respond_dispatch(
         self,
         dispatch_id: int,
         *,
+        captain_id: int,
         status: Literal["accepted", "adjustment_requested", "rejected"],
         note: str | None,
         now: datetime,
     ) -> DispatchRecord | None:
         now_utc = now.astimezone(timezone.utc)
         with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
             existing = conn.execute(
-                "SELECT * FROM recommendation_dispatches WHERE id = ?", (dispatch_id,)
+                """
+                SELECT d.* FROM recommendation_dispatches d
+                JOIN recommendation_dispatch_approvals a ON a.dispatch_id = d.id
+                JOIN captain_vessel_bindings b ON b.mmsi = d.mmsi
+                JOIN users u ON u.id = b.user_id AND u.vessel_mmsi = b.mmsi
+                WHERE d.id = ? AND u.id = ? AND u.role = 'captain'
+                """,
+                (dispatch_id, captain_id),
             ).fetchone()
             if existing is None:
                 return None
+            if existing["status"] != "pending":
+                raise DispatchError("already_responded")
             sent_at = datetime.fromisoformat(str(existing["sent_at_utc"]))
-            diff_min = max(1, round((now_utc - sent_at).total_seconds() / 60))
-            resolved_note = (note or "").strip() or "—"
+            diff_min = max(0, round((now_utc - sent_at).total_seconds() / 60))
             conn.execute(
                 """
                 UPDATE recommendation_dispatches
                 SET status = ?, note = ?, responded_at_utc = ?, response_minutes = ?
                 WHERE id = ?
                 """,
-                (status, resolved_note, now_utc.isoformat(), diff_min, dispatch_id),
-            )
-            # Also reflect acceptance status in berth_schedules if matching MMSI
-            tone_map = {
-                "accepted": ("수용", "success"),
-                "adjustment_requested": ("조정 요청", "warning"),
-                "rejected": ("수용 불가", "error"),
-            }
-            label, tone = tone_map[status]
-            conn.execute(
-                "UPDATE berth_schedules SET acceptance_label = ?, acceptance_tone = ? WHERE mmsi = ?",
-                (label, tone, str(existing["mmsi"])),
+                (status, note or existing["note"], now_utc.isoformat(), diff_min, dispatch_id),
             )
             updated = conn.execute(
                 "SELECT * FROM recommendation_dispatches WHERE id = ?", (dispatch_id,)
             ).fetchone()
-        return self._to_dispatch(updated) if updated is not None else None
+        return self._to_dispatch(updated)

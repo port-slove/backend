@@ -71,3 +71,20 @@
 `GET /v1/ops/health`는 운영 상태 요약을 반환한다. 구성 요소는 백엔드, Redis, `workers`(State Consumer와 Analytics Worker의 소비자 그룹이 붙어 있고 미확인 메시지가 50개 이하인지), `popo_ai`(모델 이름, 임계값, 왕복 시간), `ai_link`(백엔드에서 popo-ai에 닿는지와 최근 15분 판정 실패 비율, 마지막 성공 판정 이후 경과 시간), AISStream 구독, 최근 수신 이벤트(120초 초과면 주의), 최근 15분 판정 파이프라인이다. `ai_link`는 실패 비율이 10%를 넘으면 주의, 성공 판정이 0건이면 장애다. 각 구성 요소는 `ok`, `degraded`, `unavailable` 중 하나와 사유를 가진다. 전체 상태는 가장 나쁜 구성 요소를 따른다. 키, 메시지 내용은 포함하지 않는다.
 
 `GET /ops`는 같은 데이터를 10초마다 갱신해 보여 주는 HTML 페이지다. 외부 자산을 쓰지 않는다. 백엔드는 `127.0.0.1`에만 열려 있으므로 서버에서 SSH 터널로 접근한다(예: `ssh -L 3000:127.0.0.1:3000 root@<서버>` 후 `http://127.0.0.1:3000/ops`).
+
+`GET /v1/ops/ping`은 의존성을 호출하지 않고 `{"service":"popo-backend"}`를 반환한다. 공개 Nginx 주소의 `/ops`는 같은 오리진의 `/`에서 Next.js HTML을, `/api/v1/ops/ping`에서 프론트 프록시를 거친 백엔드 응답을 검사한다. 두 결과는 브라우저가 운영 화면에 합산하며 `/v1/ops/health`의 서버 응답에는 포함되지 않는다. 백엔드 직접 접속에서는 프론트 검사 경로를 사용할 수 없다. AI 검사는 JSON 응답에 모델 식별자가 없으면 비가용으로 표시한다.
+
+### JIT 권고 비교 페이지
+
+`GET /v1/mvp/jit-recommendations?port=incheon&page=1&page_size=10`은 항해 중이고 최근 30분 이내에 유효한 AIS 위치를 받았으며 SOG가 3 kn 이상인 선박을 포함한다. 거리(nm) 오름차순으로 정렬하고 같은 거리는 MMSI로 정렬한다. `total`은 기준에 맞는 전체 수이고, `items`는 요청한 페이지에서만 계산한 결과다. `page`는 1부터 시작하고 `page_size`는 1~50이다. 범위를 벗어난 페이지는 빈 목록을 반환한다. 매 요청에서 새 스냅샷을 쓰므로 AIS가 바뀌면 페이지 사이에서 순서나 전체 수가 달라질 수 있다.
+
+각 항목은 실제 AIS 관측·수신 시각, 원래 위치 검증 상태, 거리와 SOG, 예시 Target ETA 및 JIT의 상태·사유를 반환한다. 선석 가용 시각, 기상, 선박 속도 범위, 연료 계수는 기존 JIT 비교 시나리오의 가정으로 `jit.inputs`에 포함된다. 계산은 선박별 독립 시뮬레이션이며 실제 선석 배정 또는 운항 권고가 아니다. `operational_recommendation_status`는 `held`이고, 계산 불가 결과도 페이지에서 유지한다.
+
+### 관리자 권고 전송과 선장 응답
+
+- `POST /v1/ops/recommendations`은 인증된 관리자의 승인 버튼에 연결한다. 입력은 `request_id`(동일 승인 재시도에 사용할 UUID), `source_mode: "live"`, `port`(기본 인천), `mmsi`, `current_speed_kn`, `recommended_speed_kn`, `eta`, `target_eta`, `distance_nm`, `fuel_saved_t`, `co2_saved_t`다. `vessel_name`, `imo`, `berth`, `note`는 선택이다. ETA와 Target ETA에 시간대 오프셋을 포함한다. 보낸 사람과 전송 시각은 서버가 기록한다.
+- 첫 승인은 `201`로 권고 ID·MMSI·응답 상태·전송 및 목표 도착 시각을 반환한다. 같은 관리자의 동일 요청 ID와 내용은 기존 행을 `200`으로 반환하고, 다른 내용 재사용은 `409 REQUEST_ID_CONFLICT`다. 미검증·부적합·오래된 위치와 지난 Target ETA는 `409`다. 관리자가 승인한 입력값은 저장되며, 전송 API 자체는 JIT 산식을 다시 계산하거나 실제 선석을 배정하지 않는다.
+- `GET /v1/ops/captain/recommendation`은 관리자가 연결한 선장 계정의 MMSI로 가장 최근 권고와 이전 5건을 조회한다. 기존 표시 시각은 KST이며 현재·목표 도착 및 수신 시간의 전체 UTC 값도 반환한다. MMSI가 미승인 상태거나 권고가 없으면 `recommendation: null`, `history: []`다.
+- `POST /v1/ops/captain/recommendations/{dispatch_id}/respond`는 연결된 선박의 `pending` 권고에 `accept`, `adjust`, `reject` 중 하나를 기록한다. 다른 선박 또는 존재하지 않는 권고는 `404`, 이미 응답한 권고는 `409`다. 관리자 전용 `GET /v1/ops/recommendations/history`는 새 승인 기록과 선장 응답만 집계한다.
+- 운영 권고 API에는 `POPO_AUTH_SECRET`과 기본 비밀번호가 아닌 관리자 계정이 필요하다. 새 계정이나 기존 선장의 MMSI는 관리자 `PATCH /v1/auth/users/{user_id}/role`에서 `role: "captain"` 및 MMSI를 지정해 승인한다. 회원가입의 MMSI는 자체 신고값이다.
+- 현재 AIS 수집기는 위치를 `unverified`로 저장한다. 따라서 검증된 실제 관측이 공급되기 전에는 승인 요청이 `409 VERIFIED_POSITION_REQUIRED`로 보류된다. 기존 JIT 비교 페이지의 결과는 `simulation`이다. 프론트는 운영 전송 조건을 충족한 상태에서만 새 POST를 호출해야 한다.

@@ -53,7 +53,12 @@ async def ai_probe(base_url: str) -> dict[str, Any]:
     round_trip_ms = round((time.monotonic() - started) * 1000.0, 1)
     if response.status_code != 200:
         return {"reachable": False, "reason": f"popo-ai returned {response.status_code}"}
-    body = response.json()
+    try:
+        body = response.json()
+    except ValueError:
+        return {"reachable": False, "reason": "popo-ai health returned invalid JSON"}
+    if not isinstance(body, dict) or not isinstance(body.get("model"), str) or not body["model"]:
+        return {"reachable": False, "reason": "popo-ai health response did not identify a model"}
     return {
         "reachable": True,
         "round_trip_ms": round_trip_ms,

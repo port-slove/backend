@@ -41,6 +41,7 @@ dt { color: var(--muted); } dd { margin: 0; word-break: break-all; }
   var LABELS = {
     backend: "백엔드 (popo)", redis: "Redis", workers: "Redis 워커 (state / analytics)",
     popo_ai: "popo-ai 추론 서버", ai_link: "백엔드 ↔ popo-ai 연결",
+    frontend: "프론트 화면 (Next.js)", frontend_api: "프론트 → 백엔드 API",
     ais_subscription: "AISStream 구독", last_event: "최근 수신 이벤트",
     judgment_pipeline: "판정 파이프라인 (15분)"
   };
@@ -83,17 +84,38 @@ dt { color: var(--muted); } dd { margin: 0; word-break: break-all; }
     document.getElementById("error").textContent = "";
   }
   function refresh() {
-    fetch("/v1/ops/health", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(render)
-      .catch(function (e) {
-        document.getElementById("error").textContent = "상태를 가져오지 못했습니다: " + e.message;
-        document.getElementById("overall").textContent = "확인 불가";
-        document.getElementById("overall").className = "overall unavailable";
-      });
+    function fetchNow(path) {
+      return fetch(path, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000) })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r; });
+    }
+    function probe(path, verify, reason) {
+      return fetchNow(path).then(verify).then(function (valid) {
+        return valid ? { state: "ok", reason: reason }
+          : { state: "unavailable", reason: "예상한 서비스 응답을 받지 못했습니다." };
+      }).catch(function (e) { return { state: "unavailable", reason: e.message }; });
+    }
+    Promise.all([
+      fetchNow("/v1/ops/health").then(function (r) { return r.json(); }).catch(function () { return null; }),
+      probe("/", function (r) {
+        return (r.headers.get("content-type") || "").includes("text/html") &&
+          r.text().then(function (html) { return html.includes("/_next/static/"); });
+      }, "Next.js 페이지 응답"),
+      probe("/api/v1/ops/ping", function (r) {
+        return r.json().then(function (body) { return body && body.service === "popo-backend"; });
+      }, "프론트 API 경로에서 백엔드 응답")
+    ]).then(function (results) {
+      var data = results[0] || {
+        overall: "unavailable", generated_at_utc: new Date().toISOString(), backend_started_utc: "-",
+        components: { backend: { state: "unavailable", reason: "운영 상태 API를 조회할 수 없습니다." } }
+      };
+      data.components.frontend = results[1];
+      data.components.frontend_api = results[2];
+      if (results[1].state !== "ok" || results[2].state !== "ok") data.overall = "unavailable";
+      render(data);
+      setTimeout(refresh, 10000);
+    });
   }
   refresh();
-  setInterval(refresh, 10000);
 })();
 </script>
 </body>

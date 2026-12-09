@@ -17,6 +17,8 @@ from app.auth import (
     create_access_token,
     decode_access_token,
     get_auth_secret,
+    get_operational_auth_secret,
+    DEFAULT_ADMIN_PASSWORD,
     verify_password,
 )
 
@@ -105,6 +107,24 @@ def _extract_token(request: Request) -> str | None:
     return cookie_token or None
 
 
+def resolve_authenticated_user(
+    request: Request, *, db_path: Callable[[], str], secret: str, now: datetime
+) -> tuple[UserRecord | None, JSONResponse | None]:
+    token = _extract_token(request)
+    if not token:
+        return None, _auth_error(401, "UNAUTHENTICATED", "로그인이 필요합니다.")
+    try:
+        payload = decode_access_token(token, secret=secret, now=now)
+        user_id = int(str(payload["sub"]))
+    except (TokenError, ValueError):
+        return None, _auth_error(401, "INVALID_TOKEN", "인증 토큰이 유효하지 않거나 만료되었습니다.")
+
+    user = UserStore(db_path()).get_by_id(user_id)
+    if user is None:
+        return None, _auth_error(401, "USER_NOT_FOUND", "사용자를 찾을 수 없습니다.")
+    return user, None
+
+
 def _set_auth_cookie(response: Response, token: str) -> None:
     response.set_cookie(
         key=AUTH_COOKIE_NAME,
@@ -132,31 +152,7 @@ def register_auth_routes(
         return get_auth_secret(auth_secret)
 
     def resolve_user(request: Request) -> tuple[UserRecord | None, JSONResponse | None]:
-        token = _extract_token(request)
-        if not token:
-            return None, _auth_error(
-                status.HTTP_401_UNAUTHORIZED,
-                "UNAUTHENTICATED",
-                "로그인이 필요합니다.",
-            )
-        try:
-            payload = decode_access_token(token, secret=secret(), now=clock())
-            user_id = int(str(payload["sub"]))
-        except (TokenError, ValueError):
-            return None, _auth_error(
-                status.HTTP_401_UNAUTHORIZED,
-                "INVALID_TOKEN",
-                "인증 토큰이 유효하지 않거나 만료되었습니다.",
-            )
-
-        user = get_store().get_by_id(user_id)
-        if user is None:
-            return None, _auth_error(
-                status.HTTP_401_UNAUTHORIZED,
-                "USER_NOT_FOUND",
-                "사용자를 찾을 수 없습니다.",
-            )
-        return user, None
+        return resolve_authenticated_user(request, db_path=db_path, secret=secret(), now=clock())
 
     def require_admin(request: Request) -> tuple[UserRecord | None, JSONResponse | None]:
         user, err = resolve_user(request)
@@ -252,6 +248,10 @@ def register_auth_routes(
         if err is not None:
             return err
         assert admin_user is not None
+        if get_operational_auth_secret(auth_secret) is None:
+            return _auth_error(503, "AUTH_NOT_CONFIGURED", "운영 인증 키가 설정되어 있지 않습니다.")
+        if verify_password(DEFAULT_ADMIN_PASSWORD, admin_user.password_hash):
+            return _auth_error(403, "DEFAULT_ADMIN_PASSWORD", "기본 관리자 비밀번호를 변경해야 합니다.")
 
         if user_id == admin_user.id and body.role != "admin":
             return _auth_error(
