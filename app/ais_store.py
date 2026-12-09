@@ -103,18 +103,32 @@ class AisObservationStore:
                 ).fetchone()
         return int(row[0])
 
-    def observations(self, port_code: str) -> list[Observation]:
-        """All stored observations for a port, grouped by MMSI and ordered by arrival."""
+    def recent_observations(self, port_code: str, limit_per_vessel: int) -> list[Observation]:
+        """Read only the newest observations per vessel, then return them in arrival order."""
         with closing(self._connect()) as conn:
             rows = conn.execute(
                 """
-                SELECT id, mmsi, received_at_utc, provider_time_utc, latitude, longitude,
+                WITH RECURSIVE vessels(mmsi) AS (
+                    SELECT MIN(mmsi) FROM ais_observations WHERE port_code = :port
+                    UNION ALL
+                    SELECT (
+                        SELECT MIN(mmsi) FROM ais_observations
+                        WHERE port_code = :port AND mmsi > vessels.mmsi
+                    )
+                    FROM vessels WHERE mmsi IS NOT NULL
+                )
+                SELECT id, ais_observations.mmsi, received_at_utc, provider_time_utc, latitude, longitude,
                        sog_kn, cog_deg, provider_valid, position_status, reason_codes
-                FROM ais_observations
-                WHERE port_code = ?
-                ORDER BY mmsi, received_at_utc, id
+                FROM vessels CROSS JOIN ais_observations
+                WHERE ais_observations.id IN (
+                    SELECT id FROM ais_observations AS recent
+                    WHERE recent.port_code = :port AND recent.mmsi = vessels.mmsi
+                    ORDER BY recent.received_at_utc DESC, recent.id DESC
+                    LIMIT :limit_per_vessel
+                )
+                ORDER BY ais_observations.mmsi, received_at_utc, id
                 """,
-                (port_code,),
+                {"port": port_code, "limit_per_vessel": limit_per_vessel},
             ).fetchall()
         out = []
         for r in rows:
