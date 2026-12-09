@@ -355,6 +355,73 @@
         }
       }
     },
+    "/v1/mvp/jit-recommendations": {
+      "get": {
+        "summary": "Mvp Jit Recommendations",
+        "operationId": "mvp_jit_recommendations_v1_mvp_jit_recommendations_get",
+        "parameters": [
+          {
+            "name": "port",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "incheon",
+                "busan"
+              ],
+              "type": "string",
+              "default": "incheon",
+              "title": "Port"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JitPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/mvp/alerts": {
       "get": {
         "summary": "Mvp Alerts",
@@ -4823,6 +4890,166 @@
           "co2_t_per_fuel_t"
         ],
         "title": "JitInput"
+      },
+      "JitPage": {
+        "properties": {
+          "source_mode": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Source Mode",
+            "default": "simulation"
+          },
+          "port": {
+            "type": "string",
+            "enum": [
+              "incheon",
+              "busan"
+            ],
+            "title": "Port"
+          },
+          "evaluated_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Evaluated At Utc"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "has_next": {
+            "type": "boolean",
+            "title": "Has Next"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JitPageItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "port",
+          "evaluated_at_utc",
+          "page",
+          "page_size",
+          "total",
+          "has_next",
+          "items"
+        ],
+        "title": "JitPage"
+      },
+      "JitPageItem": {
+        "properties": {
+          "mmsi": {
+            "type": "integer",
+            "title": "Mmsi"
+          },
+          "ais_source_mode": {
+            "type": "string",
+            "const": "live",
+            "title": "Ais Source Mode",
+            "default": "live"
+          },
+          "ais_observed_at_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ais Observed At Utc"
+          },
+          "ais_received_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ais Received At Utc"
+          },
+          "ais_position_status": {
+            "type": "string",
+            "title": "Ais Position Status"
+          },
+          "distance_to_port_nm": {
+            "type": "number",
+            "title": "Distance To Port Nm"
+          },
+          "sog_kn": {
+            "type": "number",
+            "title": "Sog Kn"
+          },
+          "operational_recommendation_status": {
+            "type": "string",
+            "const": "held",
+            "title": "Operational Recommendation Status",
+            "default": "held"
+          },
+          "target_eta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Eta"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "held",
+              "unavailable",
+              "infeasible"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "jit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JitResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "mmsi",
+          "ais_observed_at_utc",
+          "ais_received_at_utc",
+          "ais_position_status",
+          "distance_to_port_nm",
+          "sog_kn",
+          "status"
+        ],
+        "title": "JitPageItem"
       },
       "JitResult": {
         "properties": {

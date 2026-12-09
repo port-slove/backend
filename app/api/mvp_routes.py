@@ -7,7 +7,7 @@ marked as simulation. Nothing is transmitted or approved here.
 
 import json
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Callable, Literal
 
 from fastapi import FastAPI, HTTPException, Query
@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.ais_store import AisObservationStore
 from app.mvp_core import Observation, evaluate_track, haversine_nm
+from app.mvp_jit_simulation import JitPage, example_for_vessel
 from app.mvp_recommend import ARRIVAL_RADIUS_NM, PORT_REFERENCE, VesselSpec, berth_timeline, plan_vessel
 
 Port = Literal["incheon", "busan"]
@@ -92,12 +93,11 @@ def _map_state(evaluation: dict, latest: Observation) -> str:
 
 def _snapshot(store: AisObservationStore, port: str, now: datetime) -> list[dict]:
     grouped: dict[int, list[Observation]] = defaultdict(list)
-    for obs in store.observations(port):
+    for obs in store.recent_observations(port, WINDOW_PER_VESSEL):
         grouped[obs.mmsi].append(obs)
     ref_lat, ref_lon = PORT_REFERENCE[port]
     rows = []
-    for mmsi, obs_list in sorted(grouped.items()):
-        window = obs_list[-WINDOW_PER_VESSEL:]
+    for mmsi, window in sorted(grouped.items()):
         latest = window[-1]
         evaluation = evaluate_track(window)
         distance = haversine_nm(latest.latitude, latest.longitude, ref_lat, ref_lon)
@@ -145,6 +145,39 @@ def register_mvp_routes(
             "vessels": [_public(r) for r in rows],
             "assumptions": ASSUMPTIONS,
         }
+
+    @application.get("/v1/mvp/jit-recommendations", response_model=JitPage)
+    def mvp_jit_recommendations(
+        port: Port = Query("incheon"),
+        page: int = Query(1, ge=1),
+        page_size: int = Query(10, ge=1, le=50),
+    ) -> JitPage:
+        now = clock().astimezone(timezone.utc)
+        candidates = [
+            row
+            for row in _snapshot(store(), port, now)
+            if row["map_state"] == "under_way"
+            and row["freshness"] == "fresh"
+            and row["sog_kn"] >= 3
+            and row["_latest"].provider_valid
+            and row["_latest"].position_status != "invalid"
+            and row["_latest"].received_at <= now
+        ]
+        candidates.sort(key=lambda row: (row["distance_to_port_nm"], row["mmsi"]))
+        first = (page - 1) * page_size
+        items = [
+            example_for_vessel(row["_latest"], row["distance_to_port_nm"], now)
+            for row in candidates[first : first + page_size]
+        ]
+        return JitPage(
+            port=port,
+            evaluated_at_utc=now,
+            page=page,
+            page_size=page_size,
+            total=len(candidates),
+            has_next=first + page_size < len(candidates),
+            items=items,
+        )
 
     @application.get("/v1/mvp/alerts")
     def mvp_alerts(port: Port = Query("incheon")):

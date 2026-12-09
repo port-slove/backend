@@ -5,12 +5,14 @@ import unittest
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from app.ais_simulation import AisStreamPosition
 from app.ais_store import AisObservationStore
 from app.api.main import create_app
+from app.mvp_jit_simulation import calculate_jit
 
 UTC = timezone.utc
 T0 = datetime(2026, 11, 16, 1, 0, tzinfo=UTC)
@@ -70,6 +72,53 @@ class MvpApiTests(unittest.TestCase):
     def _row_count(self):
         with closing(sqlite3.connect(self.db)) as conn:
             return conn.execute("SELECT COUNT(*) FROM ais_observations").fetchone()[0]
+
+    def test_recent_observations_limit_each_vessel_and_break_time_ties_by_id(self):
+        self._insert(report(111111111, 10, 37.7, 126.60, 12.0), 10, 111111111)
+        rows = self.store.recent_observations("incheon", 1)
+        self.assertEqual([row.mmsi for row in rows], [111111111, 222222222])
+        self.assertEqual(rows[0].latitude, 37.7)
+        self.assertEqual(self.store.recent_observations("busan", 1), [])
+
+    def test_jit_paginates_all_eligible_vessels_and_only_calculates_requested_page(self):
+        for mmsi in range(300000000, 300000017):
+            self._insert(report(mmsi, 10, 37.50, 126.60, 12.0), 10, mmsi)
+        for mmsi, minutes, speed in [(400000001, -21, 12), (400000002, 10, 2.9), (400000003, 11, 12)]:
+            self._insert(report(mmsi, minutes, 37.50, 126.60, speed), minutes, mmsi)
+
+        with patch("app.mvp_jit_simulation.calculate_jit", wraps=calculate_jit) as calculate:
+            url = "/v1/mvp/jit-recommendations"
+            results = []
+            for page, size in [(1, 6), (2, 6), (3, 6), (4, 6)]:
+                response = self.client.get(url, params={"page": page, "page_size": size})
+                self.assertEqual(response.status_code, 200, response.text)
+                result = response.json()
+                self.assertEqual(result["total"], 18)
+                self.assertEqual(result["has_next"], page < 3)
+                self.assertEqual(len(result["items"]), 6 if page <= 3 else 0)
+                self.assertEqual(calculate.call_count, min(page, 3) * 6)
+                results.extend(result["items"])
+
+        self.assertEqual({item["mmsi"] for item in results}, {111111111, *range(300000000, 300000017)})
+        self.assertEqual(
+            [item["mmsi"] for item in results if item["mmsi"] >= 300000000], list(range(300000000, 300000017))
+        )
+        self.assertEqual(len({item["mmsi"] for item in results}), 18)
+        for item in results:
+            self.assertIsNotNone(item["target_eta"])
+            self.assertEqual(item["ais_position_status"], "unverified")
+            self.assertEqual(item["operational_recommendation_status"], "held")
+            self.assertEqual(item["jit"]["source_mode"], "simulation")
+        self.assertIsNone(self.store.latest_run("incheon"))
+
+    def test_jit_pagination_handles_empty_port_and_invalid_bounds(self):
+        url = "/v1/mvp/jit-recommendations"
+        response = self.client.get(url, params={"port": "busan"})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["items"], [])
+        self.assertEqual(response.json()["total"], 0)
+        for params in ({"page": 0}, {"page_size": 0}, {"page_size": 51}):
+            self.assertEqual(self.client.get(url, params=params).status_code, 422)
 
     def test_vessels_view_reports_reliability_and_live_mode(self):
         body = self.client.get("/v1/mvp/vessels", params={"port": "incheon"}).json()
