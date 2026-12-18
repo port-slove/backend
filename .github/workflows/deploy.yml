@@ -1,42 +1,56 @@
 name: Deploy
 
-# 수동 실행 전용: GitHub Actions 화면에서 "Run workflow"를 눌러야만 배포된다.
+# main에 push되어 Harness 워크플로가 성공하면 자동 배포한다.
+# GitHub Actions 화면의 "Run workflow"로 main을 다시 배포할 수도 있다.
+# 서버 쪽은 배포 키의 강제 명령(scripts/deploy/popo-deploy.sh)만 실행하며, 실패하면 이전 코드로 복원한다.
 on:
+  workflow_run:
+    workflows: [Harness]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
 jobs:
   deploy:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    env:
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      - name: Package source
+        run: git archive --format=tar.gz -o "$RUNNER_TEMP/backend.tar.gz" "$DEPLOY_SHA"
 
       - name: Prepare SSH key and host key
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
-          mkdir -p ~/.ssh
+          install -d -m 700 ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
 
-      - name: Sync code to server
+      - name: Deploy to server
         env:
-          DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
-          rsync -az --delete --chown=popo:popo \
-            -e "ssh -i $HOME/.ssh/deploy_key -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
-            --exclude .git --exclude .github --exclude .venv --exclude data \
-            --exclude __pycache__ --exclude .idea --exclude .serena --exclude .agents \
-            --exclude .claude --exclude .ruff_cache \
-            ./ "$DEPLOY_TARGET:/home/popo/backend/"
-
-      - name: Install dependencies and restart service
-        env:
-          DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
-        run: |
-          ssh -i "$HOME/.ssh/deploy_key" -o UserKnownHostsFile="$HOME/.ssh/known_hosts" "$DEPLOY_TARGET" \
-            'cd /home/popo/backend && .venv/bin/pip install -q -r requirements.txt && systemctl restart popo && sleep 3 && curl -fsS -o /dev/null http://127.0.0.1:3000/docs && echo "health check OK"'
+          ssh -i ~/.ssh/deploy_key -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes -o ServerAliveInterval=30 \
+            "root@$DEPLOY_HOST" "backend $DEPLOY_SHA" < "$RUNNER_TEMP/backend.tar.gz"

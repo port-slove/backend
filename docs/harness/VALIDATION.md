@@ -21,7 +21,7 @@
 - 앱 소스가 없으면 앱 검사는 `SKIP`로 남는다. 설정에 감지된 앱 소스가 생겼는데 검사 명령이 없으면 CI 실패. 스택 확정 후 검사의 실제 실행을 필수 상태 검사로 연결한다.
 - 검사 명령/CI 파일을 수정한 PR에서는 검증 경로 자체도 리뷰한다. CI 우회/스킵·테스트 삭제/약화는 허용하지 않는다.
 - 이 파일이 존재한다고 GitHub Actions/브랜치 보호가 이미 활성화된 건 아니다.
-- 배포 워크플로 `deploy.yml`은 `workflow_dispatch`(수동 실행)만 허용한다. 자동 배포는 없다. 필요한 GitHub Secrets는 `DEPLOY_SSH_KEY`(전용 배포 키), `DEPLOY_KNOWN_HOSTS`(서버 호스트 키), `DEPLOY_HOST`, `DEPLOY_USER`이며 값은 저장소에 기록하지 않는다. 배포는 `data/`, `.venv/`를 제외하고 서버의 `/etc/popo.env`는 건드리지 않는다. 서버 쪽 설정은 `docs/changes/2026-11-22-deploy-workflow.md`를 따른다.
+- 배포 워크플로 `deploy.yml`은 main push에서 `Harness`가 성공하면(`workflow_run`) 자동 실행되고, main에 한해 `workflow_dispatch`로 다시 배포할 수 있다. PR·다른 브랜치·실패한 검사에서는 배포하지 않는다. GitHub Environment `production`의 Secrets `DEPLOY_SSH_KEY`(저장소 전용 배포 키), `DEPLOY_KNOWN_HOSTS`(서버 호스트 키), `DEPLOY_HOST`를 쓰며 값은 저장소에 기록하지 않는다. 배포 키는 서버 `authorized_keys`에서 `restrict`와 강제 명령 `/usr/local/sbin/popo-deploy`(`scripts/deploy/popo-deploy.sh`)로 묶여 다른 명령을 실행할 수 없다. 서버는 `git archive` 산출물을 받아 기존 코드를 `/home/popo/releases/backend/`에 백업하고 `data/`, `.venv/`, `/etc/popo.env`는 건드리지 않은 채 교체·의존성 설치·재시작 후 `/openapi.json`을 확인하며, 실패하면 백업으로 복원한다. 설치는 `scripts/deploy/install-ci-deploy.sh`를 따른다.
 
 ## 5. v3 문서 동기화 자동 검사
 - `python3 scripts/harness/check_docs.py`는 필수 문서, Markdown 파일의 내부 상대경로 링크, OpenAPI 3.x 기본 구조와 동기화 설정을 정적으로 검사한다. 이 명령 **단독으로는 Git diff 검사를 하지 않는다.**
@@ -73,4 +73,4 @@
 - 모의 경고는 신뢰도 40점 경계, 항적 이상, 미확정 근거 및 입력된 심각도 정렬을 검사한다. 실제 지도와 외부 알림은 검사하지 않는다.
 
 AISStream 연동은 앱 검사 설정의 `ais-live` 테스트에서 대체 소켓으로 구독·수신·상태 표시를 검증한다. 실제 공급자 연결이나 수신 범위를 증명하지 않는다.
-- 배포 워크플로 `deploy-ai.yml`(popo-ai)도 `workflow_dispatch`만 허용한다. 소스 3개(`server.py`, `inference_engine.py`, `requirements-serve.txt`)만 복사하며 모델 파일 해시가 기대값과 다르면 재시작하지 않는다. 모델·가상환경·`data/`는 건드리지 않는다.
+- 배포 워크플로 `deploy-ai.yml`(popo-ai)은 main에서 `workflow_dispatch`로만 실행한다. 소스 3개(`server.py`, `inference_engine.py`, `requirements-serve.txt`)만 보내며 서버의 `popo-deploy`가 모델 파일 해시를 확인하고, 다르면 재시작하지 않는다. 헬스체크 실패 시 이전 소스로 복원한다. 모델·가상환경·`data/`는 건드리지 않는다. 백엔드와 같은 배포 키를 쓴다.
