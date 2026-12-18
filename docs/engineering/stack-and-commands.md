@@ -33,6 +33,8 @@ AISStream 수집은 `requirements.txt`의 websockets가 필요하다. 서버 환
 - 백엔드: `python -m unittest discover -s tests -p "test_*.py"`. Redis 파이프라인 테스트는 `POPO_TEST_REDIS_URL`(기본 `redis://127.0.0.1:6380/15`)에 연결될 때만 실행된다.
 - popo-ai: `python -m unittest discover -s services/popo-ai/tests -p "test_*.py"`. torch와 numpy가 필요하다.
 
+자동 배포: 백엔드는 main push 후 `Harness`가 통과하면 `.github/workflows/deploy.yml`이, 프론트는 프론트 저장소 CI가 통과하면 그 저장소의 `deploy.yml`이 SSH로 서버에 배포한다. 서버 준비는 root로 `bash scripts/deploy/install-ci-deploy.sh <서버 공인 주소>`를 한 번 실행하고, 출력된 값을 각 저장소의 GitHub Environment `production`에 등록한다. 서버 쪽 동작·복원 규칙은 `scripts/deploy/popo-deploy.sh`에 있다. 프론트 릴리스는 `/home/popo/releases/frontend/`에 최근 3개, 백엔드 백업은 `/home/popo/releases/backend/`에 최근 3개를 남긴다. 배포된 커밋은 각 위치의 `REVISION` 파일로 확인한다.
+
 프론트 서버가 127.0.0.1:3001, 백엔드가 127.0.0.1:3000에서 실행되는 기존 Nginx 서버는 `scripts/deploy/frontend-nginx.sh`를 root로 실행해 연결할 수 있다. 스크립트는 기존 `/etc/nginx/conf.d/popo.conf`가 예상한 단일 `location /`을 포함할 때만 변경하고, 실패하면 백업을 복원한다. 실제 서버 적용과 접속 검증은 사용자 실행 결과를 확인해야 한다.
 
 ## 시드 관리자 복구
